@@ -4169,6 +4169,15 @@ body:has(#sheet.open) #main *,body:has(#sheet.open) #main *::before,body:has(#sh
 
 /* ── g44 (11/25 대표) 표 열 맞춤 · 끝 화면 기록지 · 단추 색 ── */
 .plca.g3{grid-template-columns:27% 1fr 1fr 1fr!important}
+/* 11/30 14:17 아직 안 한 유산소 줄 · 완료 화면의 안 한 유산소 */
+html body #main .czwk .wh span b{color:#447382!important}html body #main .czwk .wb{background:#efe8de!important}html body #main .czwk .wb i{background:#447382!important}
+html body #main .plca.g139n>span:not(.pln){color:#a99d8f!important;font-weight:600!important}
+html body #main .plca.g139n>.pln{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px;padding-top:8px!important;padding-bottom:8px!important}
+html body #main .plca.g139n .g139go{font-size:14px!important;font-weight:800!important;color:#6f4a2f!important;white-space:nowrap}
+html body #main .g139c{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:10px 0 0;padding:10px 16px;border:1.5px solid #cdb79e;border-radius:16px;background:#fff;font:inherit;text-align:left;cursor:pointer;flex-shrink:0;box-sizing:border-box}
+html body #main .g139c:active{transform:scale(.98);background:#fbf6ef}
+html body #main .g139c span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}html body #main .g139c b{font-size:16px;font-weight:800;color:#1f1813}html body #main .g139c small{font-size:14px;font-weight:600;color:#837666}
+html body #main .g139c em{flex:none;font-style:normal;font-size:15px;font-weight:800;color:#6f4a2f}
 .pltb .plcs.wide{scrollbar-width:none}.pltb .plcs.wide::-webkit-scrollbar{display:none}
 #main .g44rec .tmrc{margin:0}
 #main .tlrp.tlfx.g44fx{background:#6f4a2f!important;border-color:#6f4a2f!important;color:#fff!important;padding:5px 14px!important}
@@ -5277,6 +5286,7 @@ html body #kpad .kp2row button{width:36px;height:36px;border-radius:50%;border:1
 html body #kpad .kp2row .v{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:flex-end;gap:2px;cursor:text}
 html body #kpad .kp2row .vin{width:64px;border:0;border-bottom:1.5px solid #e6ddd2;background:none;font:inherit;font-size:22px;font-weight:800;text-align:right;color:#1f1813;padding:0 2px;font-variant-numeric:tabular-nums}
 html body #kpad .kp2row .vin:focus{outline:none;border-bottom-color:#6f4a2f}
+html body #kpad .kp2row .v.calc{flex-direction:row;border:0;border-radius:0;padding:0;gap:2px;background:none}      /* 옛 계산 칸(.calc)과 이름이 겹쳐 거리 칸이 커지던 것 (11/30) */
 html body #kpad .kp2row .v.calc .vin{color:#447382}
 html body #kpad .kp2row .v em{font-style:normal;font-size:13px;color:#837666;margin-left:3px}
 html body #kpad .kp2say{font-size:13px;color:#837666;margin:8px 0 0}
@@ -5345,6 +5355,12 @@ html body #main .pltb .plc:focus:not(.kp-on),html body #sheetbox .pltb .plc:focu
 /* 11/29 13:46 지난 기록 창 — 제목 줄 위 고정(날짜 · 기록 삭제 · ‹ 뒤로) · 「이 기록으로 시작」 아래 고정 + 광택 */
 html body #sheetbox .g131hd{position:sticky;top:-9px;z-index:6;background:#fff;margin:0 -16px!important;padding:8px 16px 8px!important;align-items:center!important;min-height:44px;box-sizing:border-box}
 html body #sheetbox .g131hd .g131t{min-width:0;white-space:nowrap}
+/* 11/30 15:30 지난 기록 창 정리 */
+html body #sheetbox .g131hd .g131t small{display:inline!important;margin:0 0 0 6px!important;font-size:13px!important;font-weight:600!important;color:#837666!important}
+html body #sheetbox .g86seg button small{display:block;margin-top:2px!important;font-size:13px!important;font-weight:600!important;color:#837666!important}
+html body #sheetbox .tmrc.g76 .g141hd{align-items:center!important;min-height:36px}html body #sheetbox .g141hd .g141b{margin-left:auto;display:flex;gap:8px}
+html body #sheetbox .tmrc.g76 .g141b .g76fix{height:36px;padding:0 14px!important;border:1.5px solid #cdb79e!important;border-radius:999px!important;font-size:14px!important;font-weight:700!important;white-space:nowrap}
+html body #sheetbox .g107del.g141del{display:block;align-self:center;margin:4px auto 0!important;min-height:40px;padding:8px 12px!important;font-size:14px!important;font-weight:700!important;color:#5d5249!important}
 html body #sheetbox .g131go{display:block!important;flex:none!important;position:sticky!important;bottom:calc(-8px + env(safe-area-inset-bottom,0px))!important;z-index:5!important;width:100%!important;height:52px!important;min-height:52px!important;border-radius:12px!important;border:0!important;background:#6f4a2f!important;color:#fbf8f4!important;font-size:16px!important;font-weight:800!important;box-shadow:0 0 0 4px #fff,0 -10px 0 2px #fff,0 14px 0 4px #fff,0 -22px 14px -6px rgba(255,255,255,.95)!important}
 
 /* 11/29 14:02 g124 v3 칼로리 설문 — 질문 하나씩 (색은 여기 · 색맞춤이 g 블록 색을 바꿔서) · 창 높이는 질문마다 같음 */
@@ -6103,7 +6119,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '610';
+const BUILD = '611';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -9861,7 +9877,7 @@ function adoptLive(mid){
   D.live = { id:w.id, mid:w.mid, title:w.title||'운동', kind:w.kind, rid:w.rid, date:w.date,
     startAt: 꺼둠 ? null : Date.now() - (Number(w.dur)||0)*1000, cur: i>=0?i:w.items.length-1,
     items: w.items.map(it=>({ _id:it._id, ex:it.ex, va:it.va, rest:60, locked:it.locked,
-      sec:it.sec, startAt: 꺼둠 ? null : Date.now(), sets:(it.sets||[]).map(x=>({kg:x.kg,reps:x.reps,spd:x.spd,done:true})) })) };
+      sec:it.sec, startAt: 꺼둠 ? null : Date.now(), sets:(it.sets||[]).map(x=>({kg:x.kg,reps:x.reps,spd:x.spd,dist:x.dist,feel:x.feel,hr:x.hr,src:x.src,done:true})) })) };
   if(!D.live.items.length) { D.live=null; return false; }
   if(D.live.items.every(it=>it.locked)) D.live.cur = D.live.items.length-1;
   save(); return true;
@@ -9906,7 +9922,7 @@ async function svItem하나(it){      /* 돌려줌 : 서버에 다 들어갔으�
   const sw = D.workouts.find(x=>x.id===w.id);
   if(sw){ const si = sw.items.find(x=>x._id===it._id);
     if(si){ si.sec=Math.round(it.sec||0); si.locked=!!it.locked;
-      si.sets = it.sets.filter(x=>x.done).map(x=>({kg:x.kg,reps:x.reps,spd:x.spd,dist:x.dist,feel:x.feel,done:true})); } }
+      si.sets = it.sets.filter(x=>x.done).map(x=>({kg:x.kg,reps:x.reps,spd:x.spd,dist:x.dist,feel:x.feel,hr:x.hr,src:x.src,done:true})); } }
   save();
   return 됨;
 }
@@ -9914,7 +9930,7 @@ async function svItem하나(it){      /* 돌려줌 : 서버에 다 들어갔으�
    「정해진 루틴 선택 외에도 지난 수업기록에서 바로 선택할 수 있게 · 최근 5~8개 · 수업이든 개인운동이든」) */
 function itemsFromWorkout(w){      /* 플래너 — 그날 세트를 전부 그대로 채운다 (2026-10-23 대표 「지난 운동으로 시작하면 종목 · 무게 · 횟수 그대로 · 필요한 부분만 수정」) */
   return (w.items||[]).filter(it=>it.sets && it.sets.length).map(it=>{ const 끝=it.sets[it.sets.length-1], 유 = !!(exOf(it.ex) || {}).cardio;
-    const sets = 유 ? [{kg:끝.kg||0, reps:끝.reps||0, spd:끝.spd||6.5, done:false}] : it.sets.map(x => ({ kg:x.kg||0, reps:x.reps||0, done:false }));
+    const sets = 유 ? [{kg:끝.kg||0, reps:끝.reps||0, spd:유속정상(it.ex, 끝.spd)||6.5, done:false}] : it.sets.map(x => ({ kg:x.kg||0, reps:x.reps||0, done:false }));
     return { ex:it.ex, va:it.va, rest:60, locked:false, sec:0, startAt:Date.now(), sets, base: 유 ? undefined : 바탕(sets) }; });
 }
 function itemsFromRoutine(r){            /* 루틴의 빈칸은 그 회원의 지난 기록으로 시작한다 (없으면 빈 칸 — 수업하면서 적는다) · 플래너: 지난 세트 전부 · 루틴 세트 수만큼 (2026-10-23) */
@@ -10012,6 +10028,10 @@ function 옛운동화면(w){
     ${isMemo(cur.ex) ? (cur.locked ? '' : `<button class="btn main fin" data-act="fin">${esc(e.n)} 완료</button>`) : e.cardio ? 유산소판(cur, e, wmid) : 세트표(cur, e, wmid)}
   </div>`;
 
+  const 유화 = 유산소화면(w);
+  if(유화 && (S.wfocus != null || (w.items.length === 1 && !cur.locked))) return { top: S.wfocus != null ? bar(exName(cur.ex, cur.va), 윗시계(w), 'wfback') : bar('운동 중', 윗시계(w), 'askleave'), keepScroll:true,      /* 유산소만 할 때와 똑같은 화면 — 머리 카드 · 운동 추가 · 운동 마치기 · 운동 취소 없음 (11/30 A안) */
+    body: `${cur.locked ? `<div class="g9 g9top"><b>${esc(유이름(e))}</b></div>` : ''}${유산소판(cur, e, wmid)}${유하는중(w) || 유만733(w) ? '' : `<button class="g140del" data-act="wdel:${유화.i}">종목 삭제</button>`}`,
+    foot: cur.locked ? 발판(w) : undefined };
   const 한종목 = S.wfocus != null;      /* 플래너 표에서 1RM · 유산소 · 메모 줄을 눌러 들어온 것 — 그 종목만 · ‹ 표로 */
   return {
     top: bar(한종목 ? exName(cur.ex, cur.va) : '운동 중', 윗시계(w), 한종목 ? 'wfback' : 'askleave'),
@@ -10043,7 +10063,7 @@ function 옛운동화면(w){
     }).join('')}
     ${/* 담고 끝내는 건 아래 고정바로 갔다. 여기엔 되돌릴 수 없는 것만 작게 남긴다 */''}
     ${유만733(w) ? '' : '<button class="dngr" data-act="askcancel">운동 취소</button>'}`,
-    notabs: 유만733(w), foot: 유만733(w) ? undefined : 발판(w) };
+    foot: 유만733(w) ? undefined : 발판(w) };
 }
 
 /* ══ 플래너 기록 화면 ══ 2026-10-23 대표 시안2 C-1 「플래너 기록하는 그대로 · 빈칸 레이아웃이 잡혀 있고 · 왼쪽 종목 → 무게 → 횟수」 + 플래너 결정 p1~p4
@@ -10287,7 +10307,8 @@ function 플래너화면(w){
     const n = 표n, 칸들 = [...Array(n)].map((_, j) => 칸(o, j, 'kg', false)).join('') + [...Array(n)].map((_, j) => 칸(o, j, 'reps', j === 0)).join('');
     return `<div class="plr pl3">${이름(o)}<div class="plcs${n > 4 ? ' wide' : ''}"><div class="plg" style="--n:${n}">${칸들}</div></div><button class="pladd${S.plMenu === o.i ? ' on' : ''}" data-act="plmenu:${o.i}" aria-label="세트 추가 · 종목 삭제">⋯</button>${S.plMenu === o.i ? `<div class="plmenu g80"><button class="p" data-act="pladd:${o.i}">세트 ＋</button><button class="mi" data-act="plsdel:${o.i}"${o.it.sets.length > 1 ? '' : ' disabled'}>세트 −</button><i class="bar"></i><button class="del" data-act="pldel:${o.i}">종목 삭제</button></div>` : ''}</div>`; };      /* 대표 15:46 · 15:47 — 줄 끝 ⋯ → 종목 삭제 · 세트 추가 · 추가 세트 삭제(맨 오른쪽) · 「제거」는 앱 낱말 규칙대로 「삭제」 */
   const 경칸L = 유.some(o => 경사최대(o.it.ex));
-  const 유행 = o => { const x = o.it.sets[0] || {}; return `<button class="plr plca${경칸L ? ' g3' : ''}" data-act="plfocus:${o.i}"><span class="pln"><span class="hl" style="background:#b9b1a2">${esc(exName(o.it.ex, o.it.va))}</span></span><span>${x.reps ? x.reps + '분' : '—'}</span><span>${x.spd ? x.spd + 'km/h' : '—'}</span>${경칸L ? `<span>${경사최대(o.it.ex) && x.kg != null && x.kg !== '' ? x.kg : '—'}</span>` : ''}</button>`; };
+  const 유행 = o => { const x = o.it.sets[0] || {}, c = o.it.cs, 안함 = !o.it.locked && !o.it.sets.some(s => s.done), 속 = 안함 ? 유속정상(o.it.ex, x.spd) : x.spd;
+    return `<button class="plr plca${경칸L ? ' g3' : ''}${안함 ? ' g139n' : ''}" data-act="plfocus:${o.i}"><span class="pln"><span class="hl" style="background:#b9b1a2">${esc(exName(o.it.ex, o.it.va))}</span>${안함 ? `<small class="g139go">${c && c.ph === 'in' ? '저장하기' : c && c.ph === 'go' ? '이어서 하기' : '시작하기'} ›</small>` : ''}</span><span>${x.reps ? x.reps + '분' : '—'}</span><span>${속 ? 속 + 'km/h' : '—'}</span>${경칸L ? `<span>${경사최대(o.it.ex) && x.kg != null && x.kg !== '' ? x.kg : '—'}</span>` : ''}</button>`; };
   const 채움 = w.items.some(it => !(exOf(it.ex) || {}).cardio && it.sets.some(x => x.reps > 0 || x.kg > 0));
   const c0 = 쉼설정(), 도는중 = !!(S.rest && S.rest.until), 혼자 = !수업 && !tr;
   return {
@@ -10568,6 +10589,7 @@ function 쉼자동(cur){ const c = 쉼설정(); if(!c.on || (cur && cur.rmPlan))
    시계는 「켠 시각」으로 재므로 화면을 꺼도 흐른다. */
 let 유산소칸있나 = false; try{ fetch(SB_URL + '/rest/v1/workout_sets?select=dist&limit=1', { headers: SB_H }).then(r => { if(r.ok) 유산소칸있나 = true; }).catch(() => {}); }catch(e){}                       /* 서버 workout_sets 에 dist · feel 칸이 있나 — 받아 온 줄을 보고 정한다(없으면 그 칸은 안 보낸다) */
 const 유종 = e => /^야외/.test(e.n) ? '야외' : 경사최대(e.id) ? '속경' : '강도';
+const 유속정상 = (ex, v) => { const e = exOf(ex), n = +v; return e && n > 0 && n <= (유종(e) === '속경' ? 30 : 60) ? n : undefined; };      /* 11/30 14:17 — 잘못 저장된 9000.5km/h 가 「지난 기록으로 시작」 에 그대로 따라왔다 */
 const 유초 = c => Math.max(0, Math.round((c.acc||0) + (c.on ? (Date.now() - c.on)/1000 : 0)));
 const 유목표 = () => { let m = 30; try{ m = Number(localStorage.getItem('gg_cgoal')) || 30; }catch(e){} return m; };
 function 유처음(cur, e, mid){
@@ -10575,7 +10597,7 @@ function 유처음(cur, e, mid){
   const 끝 = cur.sets.find(x => x.done), 지난 = ((lastRuns(cur.ex, cur.va, mid, 1)[0] || {}).sets || [])[0] || cur.sets[0] || {}, 종 = 유종(e);
   const 바탕 = 끝 || 지난;
   cur.cs = { ph: 끝 ? 'in' : 'ready', on:null, acc: 끝 ? (cur.sec || 끝.reps*60 || 0) : 0, goal:0, hit:false, 잡: 종==='야외' ? '거' : '속',
-    spd: 종==='야외' ? 0 : (+바탕.spd || (종==='강도' ? 5 : 6.5)), inc: +바탕.kg || 0, feel: 바탕.feel || '보통',
+    spd: 종==='야외' ? 0 : (유속정상(cur.ex, 바탕.spd) || (종==='강도' ? 5 : 6.5)), inc: +바탕.kg || 0, feel: 바탕.feel || '보통',
     dist: 바탕.dist != null ? +바탕.dist : (종==='야외' ? 3 : 0) };
   return cur.cs;
 }
@@ -10642,7 +10664,7 @@ function 유산소판(cur, e, mid){
         : 칸('강도', '단계', 'spd', c.spd, 1)}${S.who === 'tr' ? '' : '</details>'}
       ${S.who === 'tr' ? '' : '<div hidden>'}<span class="lbl">느낌</span>
       <div class="czfeel">${['가볍게','보통','힘들게'].map(x => `<button class="${c.feel===x ? 'on' : ''}" data-act="cz:feel:${x}">${x}</button>`).join('')}</div>
-      ${S.who === 'tr' ? '' : '</div>'}<button class="czbig" data-act="${S.who === 'tr' || !유만733(live()) ? 'cz:save' : 'czsavefin'}">${S.who === 'tr' || !유만733(live()) ? '기록 저장' : '저장'}</button>
+      ${S.who === 'tr' ? '' : '</div>'}<button class="czbig" data-act="${S.who === 'tr' ? 'cz:save' : 'czsavefin'}">${S.who === 'tr' ? '기록 저장' : '저장'}</button>
       <button class="czback" data-act="cz:resume">이어서 재기</button></div>`;
 }
 function 유산소몇(){ return ['tm','cyc','cd07','cd23'].map(exOf).filter(Boolean).concat(EX.filter(x => x.cardio && /^야외/.test(x.n))); }
@@ -10896,6 +10918,11 @@ function 끝카드(w){
       ${prev?`<span class="fdiff ${diff>=0?'up':'dn'}">지난 운동보다 ${diff>=0?'+':''}${Math.round(diff).toLocaleString()}kg</span>`:''}
     </div>`;
 }
+/* 회원 유산소 화면 — 지금 보는 유산소 종목 · 하는 중 = 시작한 뒤 저장할 때까지 */
+const 유산소화면 = w => { if(S.who === 'tr' || !w || !w.items.length) return null; const i = S.wfocus != null ? S.wfocus : 유만733(w) ? (w.cur || 0) : -1, it = w.items[i]; return it && (exOf(it.ex) || {}).cardio ? { it, i } : null; };
+const 유하는중 = w => { const z = 유산소화면(w), c = z && !z.it.locked && z.it.cs; return !!c && (c.ph === 'go' || c.ph === 'in'); };
+const 안한유산소 = w => { const 고 = S.who === 'tr' ? 'refix:' : 회원수정가능(w) ? 'myfix:' : ''; if(!고) return '';
+  return (w.items || []).filter(it => (exOf(it.ex) || {}).cardio && !(it.sets || []).length).map(it => `<button class="g139c" data-act="${고}${w.id}"><span><b>${esc(exName(it.ex, it.va))}</b><small>아직 기록이 없어요</small></span><em>기록 입력 ›</em></button>`).join(''); };
 function vSummary(){
   const w=D.workouts.find(x=>x.id===S.wid); if(!w) return (S.who==='tr' ? tToday() : vHome());
   /* 직원 「내 운동」 기록이면 회원 수업이 아니다 — 같이 찍기 · 수업 리포트 · 피드백 · 회원 화면으로 를 띄우지 않는다.
@@ -10924,7 +10951,7 @@ function vSummary(){
       <b style="color:#6f4a2f">피드백 0개</b><br>수업 ${수업횟수(w.mid)}번 동안 남긴 피드백이 없습니다<br>
       아래 <b>「피드백 남기기」</b>를 눌러 주세요</div>` : ''}
     <span class="lbl">오늘은 여기까지</span>
-    <div class="g44rec">${지난기록한장(w, { end:true })}</div>
+    <div class="g44rec">${지난기록한장(w, { end:true })}</div>${안한유산소(w)}
     ${[].map(it=>{ const n = 0;
       return `<div class="card rowc"><div style="flex:1;min-width:0">
       <div class="nm">${esc(exName(it.ex,it.va))}</div>
@@ -18255,7 +18282,7 @@ document.addEventListener('click', async ev=>{
       const 것들 = (src.items||[]).filter(it=>it.sets&&it.sets.length).map(it=>{
         const f = it.sets[0];
         return { ex:it.ex, va:it.va, rest:60, locked:false, sec:0, startAt:Date.now(),
-          sets:[{ kg:f.kg||0, reps:f.reps||(exOf(it.ex).cardio?20:10), spd:f.spd, done:false }] }; });
+          sets:[{ kg:f.kg||0, reps:f.reps||(exOf(it.ex).cardio?20:10), spd:유속정상(it.ex, f.spd), done:false }] }; });
       if(!것들.length){ toast('그날은 기록된 세트가 없어요'); return; }
       /* 루틴으로 했던 날이면 루틴 이름과 연결을 그대로 잇는다 */
       const 루틴 = src.rid && rOf(src.rid);
@@ -18668,7 +18695,7 @@ document.addEventListener('click', async ev=>{
       else if(뭐==='save'){ if(c.acc < 1){ toast('운동 시간이 없어요'); return; }
         const 거 = 종==='강도' ? null : 유거리(c), 야 = +(c.dist / (유셈초(c) / 3600)).toFixed(2), 속 = 종==='야외' ? (야 <= 60 ? 야 : undefined) : 종==='속경' ? 유속도(c) : c.spd;
         cur.sets = [{ kg: 종==='속경' ? c.inc : 0, reps: Math.max(1, Math.round(c.acc/60)), spd: 속, dist: 거 == null ? undefined : 거, feel: c.feel, src:'직접', done:true }];
-        cur.locked = true; cur.sec = c.acc; S.fold = false; S.wsel = null;
+        cur.locked = true; cur.sec = c.acc; S.fold = false; S.wsel = null; S.wfocus = null;      /* 저장하면 전체 기록표로 — 저장된 줄이 바로 보이게 (11/30) */
         const 끝난 = w.cur, nxt = w.items.findIndex(it => !it.locked); svItem(끝난);
         if(nxt >= 0){ w.cur = nxt; w.items[nxt].startAt = w.startAt ? Date.now() : null; save(); toast('기록했어요\n다음 종목으로 넘어갑니다'); render(); return; }
         save(); render(); toast('기록했어요'); return; }
@@ -18684,7 +18711,7 @@ document.addEventListener('click', async ev=>{
         save(); render();
       }
       sheetFinish(); return; }
-    case 'askfin': if(w && w.items.some(it => it.cs && it.cs.ph === 'go' && !it.locked)){ toast('유산소를 먼저 종료해 주세요'); return; }
+    case 'askfin': { const 남 = w ? w.items.findIndex(it => it.cs && !it.locked && (exOf(it.ex) || {}).cardio && (it.cs.ph === 'go' || (it.cs.ph === 'in' && (it.cs.acc || 0) >= 1))) : -1; if(남 >= 0){ const 저 = w.items[남].cs.ph === 'in'; 이동안내(저 ? '유산소를 저장하지 않았어요' : '유산소를 하고 있어요', 저 ? '저장한 뒤 운동을 마칠 수 있어요' : '종료하고 저장한 뒤 운동을 마칠 수 있어요', '유산소로 이동', 'plfocus:' + 남); return; } }
       if(w && S.who === 'tr' && 안보낸것(w.mid) && !await 물어('보내지 않은 사진 · 영상이 ' + 안보낸것(w.mid) + '개 있어요\n종목을 눌러 보내거나 그대로 마칠 수 있어요', '그대로 마치기')) return;      /* 몰아서 올린 것 · 붙여 둔 것 (2026-11-03) */ 자판 = null; 자판그리기(); if(w) 플래너정리(w); sheetFinish(); return;
     case 'dofin': if(w && w.lock){ w.lock = false; save(); } if(w) 플래너정리(w); closeSheet(); finish(); return;
     case 'morego': closeSheet(); if(S.screen !== 'workout' && live()) go('workout'); return;      /* 11/27 대표 「운동 이어서 하기 하면 종목 추가 창이 떠」 → 기록 화면으로만 (옛 10/14 「더 할래요 = 종목 추가」 는 이름이 바뀌어 맞지 않음) */      /* 「더 할래요」 = 바로 종목 추가 (2026-10-14 대표) */
@@ -18700,7 +18727,7 @@ document.addEventListener('click', async ev=>{
     case 'plsdel': { S.plMenu = null; const z = live(), it = z && z.items[+rest[0]]; if(!it || it.sets.length < 2) return; it.sets.pop(); if(자판 && 자판.it === +rest[0]){ 자판 = null; 자판그리기(); } save(); render(); return; }      /* 바로 (대표 15:48 「세트 추가 · 제거는 바로」) */
     case 'kpdel': { const z = live(), it = z && 자판 && z.items[자판.it]; if(!it || !it.sets[자판.i]) return; it.sets.splice(자판.i, 1); 자판 = null; save(); 자판그리기(); render(); toast('세트를 삭제했어요'); return; }      /* 숫자판 「이 세트 삭제」 */
     case 'plnm': 자판 = null; 자판그리기(); sheetPlName(+rest[0]); return;
-    case 'plfocus': 자판 = null; 자판그리기(); S.wfocus = +rest[0]; S.fold = false; S.wsel = null; render(); return;
+    case 'plfocus': closeSheet(); 자판 = null; 자판그리기(); S.wfocus = +rest[0]; S.fold = false; S.wsel = null; render(); return;
     case 'wfback': S.wfocus = null; render(); return;
     case 'plsadd': { const it = w && w.items[+rest[0]]; if(!it) return; const 앞 = it.sets[it.sets.length - 1];
       it.sets.push({ kg: 앞 ? 앞.kg : 0, reps: 앞 ? 앞.reps : 0, done: !!(앞 && 앞.reps > 0) }); save(); closeSheet(); render(); toast((it.sets.length) + '세트 칸을 늘렸어요'); return; }
@@ -18992,7 +19019,7 @@ document.addEventListener('click', async ev=>{
       D.live={ id:rec.id, mid:rec.mid, title:rec.title||'이어서 하는 운동', kind:rec.kind, rid:rec.rid, date:rec.date, mine:true, 고침:지난,
         startAt: 꺼둠 ? null : Date.now() - rec.dur*1000, cur: Math.max(0, rec.items.length-1),
         items: rec.items.map(it=>({ _id:it._id, ex:it.ex, va:it.va, rest:60, locked:true, sec:it.sec, startAt:Date.now(),
-          sets: it.sets.map(x=>({kg:x.kg, reps:x.reps, spd:x.spd, done:true})) })) };
+          sets: it.sets.map(x=>({kg:x.kg, reps:x.reps, spd:x.spd, dist:x.dist, feel:x.feel, hr:x.hr, src:x.src, done:true})) })) };
       rec.done=false; D.workouts.unshift(rec);
       sv(spatch('workouts','id=eq.'+rec.id,{ done:false }), '이어서 하기');
       save(); toast('이어서 하실 수 있어요'); go('workout'); return; }
@@ -19231,7 +19258,7 @@ async function finish(){
     if(await 물어('기록을 서버에 올리지 못했어요' + String.fromCharCode(10) + '인터넷을 확인하고 다시 저장해 주세요 · 기록은 이 폰에 그대로 있어요', '다시 저장')) return finish();
     render(); return; }
   const rec={ id:w.id, mid:w.mid, date:w.기록날||w.date||TODAY, kind:w.kind, rid:w.rid, title:w.title, dur, done:true,
-    items: w.items.filter(it=>it.sets.some(s=>s.done)).map(it=>({ _id:it._id, ex:it.ex, va:it.va, locked:true, memo: it.memo || '',
+    items: w.items.filter(it=>it.sets.some(s=>s.done) || (it._id && (exOf(it.ex) || {}).cardio)).map(it=>({ _id:it._id, ex:it.ex, va:it.va, locked:true, memo: it.memo || '',
       sec:Math.round(it.sec), sets: it.sets.filter(s=>s.done).map(s=>({kg:s.kg, reps:s.reps, spd:s.spd, dist:s.dist, feel:s.feel, hr:s.hr, src:s.src, done:true})) })) };
   const i0=D.workouts.findIndex(x=>x.id===w.id);
   if(i0>=0) D.workouts[i0]=rec; else D.workouts.unshift(rec);
@@ -19508,6 +19535,16 @@ body:has(.g9run) .tmwrap,body:has(.czbox.g9) .tmwrap{display:none!important}    
 .g9pgl{display:flex;justify-content:space-between;font-size:13px;color:#837666;margin-top:7px;font-weight:600}.g9pgl b{color:#1f1813}
 .g9cells{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--g9ln)}.g9cells>div{padding:16px 2px}.g9cells>div+div{border-left:1px solid var(--g9ln);padding-left:16px}.g9cells b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:#1f1813}.g9cells b small{font-size:17px;color:#837666;margin-left:2px;letter-spacing:0}
 .g9ctl{margin-top:auto;display:flex;justify-content:center;gap:26px;padding:18px 0 8px}
+/* 11/30 유산소 화면 한 벌 (지침 v2 : A 카드 흰 · 20 · 1px #e6ddd2 · 그림자 하나 / 카드 안 나눔 #eee6dc / 보조 = 흰 + 1.5px #cdb79e / 유산소 = 녹색) · 단추 줄은 늘 화면 안 */
+html body .g9.g140{min-height:calc(100dvh - 250px)}
+html body .g140 .g9ctl{position:sticky;bottom:0;z-index:3;background:linear-gradient(to bottom,rgba(239,232,223,0),#efe8df 16px)}
+html body .g140c{background:#fff;border:1px solid #e6ddd2;border-radius:20px;padding:8px 16px 4px;margin-top:8px;box-shadow:0 1px 2px rgba(70,45,25,.04),0 6px 18px -10px rgba(70,45,25,.14)}
+html body .g140 .g9cells{border-top:1px solid #eee6dc}html body .g140 .g9cells>div+div{border-left:1px solid #eee6dc}
+html body .g140 .g9big{font-size:80px}html body .g9p.g140 .g9big{color:#5d5249}
+html body #main .g140 .g9rb.g{background:#fff!important;border:1.5px solid #cdb79e!important}html body #main .g140 .g9rb.g svg{fill:#6f4a2f!important}html body #main .g140 .g9rl{font-size:14px!important;color:#5d5249!important}
+html body #main .czbox.g9 .g9fin{height:52px!important;min-height:52px!important;padding:0 16px!important;border-radius:12px!important;font-size:16px!important;font-weight:800!important}html body #main .czbox.g9 .g9two button{height:52px!important;border-radius:12px!important;font-size:16px!important;font-weight:800!important}html body #main .czbox.g9 .g9two button:only-child{grid-column:1/-1}
+html body #main .g140del{display:block;margin:12px auto 0;border:0;background:none;padding:10px 12px;min-height:40px;color:#5d5249;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex-shrink:0}
+@media (max-height:700px){html body .g140 .g9big{font-size:60px}html body .g140 .g9sec{padding:8px 2px 12px}html body .g140 .g9cells>div{padding-top:8px;padding-bottom:8px}html body .g140 .g9cells b{font-size:26px}html body .g140 .g9ctl{padding:10px 0 4px}html body .g140 .g9rb{width:68px;height:68px}}
 .g9rb{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--g9);box-shadow:0 8px 24px rgba(65,41,33,.08)}.g9rb:active{transform:scale(.95)}.g9rb svg{width:30px;height:30px;fill:var(--g9i)}
 .g9rb.g{background:#ffffff;box-shadow:none}.g9rb.g svg{fill:#1f1813}.g9rl{text-align:center;font-size:13px;color:#837666;font-weight:700;margin-top:8px}
 .g9p .g9big{color:#55554f}.g9prg .g9big{font-size:66px}.g9prg .g9sec{padding:10px 2px}.g9prg .g9cells>div{padding:10px 2px}.g9prg .g9cells>div+div{padding-left:16px}.g9prg .g9cells b{font-size:30px}.g9prg .g9ctl{padding-top:10px}.g9prg .g9rb{width:76px;height:76px}.g9p .g9sec .g9k{color:var(--g9)}
@@ -19589,11 +19626,11 @@ const g9옛판 = 유산소판;
     const 구간 = !프 ? '' : (지금 ? `<div class="g9now"><div class="a"><b><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${g9색[지금.x[1]]};margin-right:7px"></i>지금 ${esc(지금.x[2])}</b><span id="cpleft">남은 시간 ${mmss(지금.남)}</span></div><div class="b">${지금.x[1]}단계 · ${g9존말[지금.x[1]]} · ${esc(지금.x[3])}</div>${지금.다음 ? `<div class="c">다음 · ${esc(지금.다음[2])} ${g9분글(지금.다음[0])}</div>` : '<div class="c">마지막이에요</div>'}</div>` : '<div class="g9now"><div class="a"><b>프로그램을 다 했어요</b></div></div>')
       + `<div class="g9gw" id="g9pgr" style="margin-top:14px">${g9그래프(프, 초 / (유샘플분(프) * 60))}</div><div class="g9gx"><span>0</span><span>${유샘플분(프)}분</span></div>`;
     const 단 = (act, 아, 글, 회) => `<div><button class="g9rb${회 ? ' g' : ''}" data-act="${act}">${g9아[아]}</button><div class="g9rl">${글}</div></div>`;
-    return `<div class="g9 g9run${멈 ? ' g9p' : ''}${프 ? ' g9prg' : ''}"><div class="g9top"><b>${esc(유이름(e))}</b>${자물}</div>${구간}
-      <div class="g9sec"><div class="g9k">${c.ph === 'ready' ? '준비' : 멈 ? '멈춤' : '운동 시간'}</div><div class="g9big" id="czt">${mmss(초)}</div>
+    return `<div class="g9 g9run${멈 ? ' g9p' : ''}${프 ? ' g9prg' : ''} g140"><div class="g9top"><b>${esc(유이름(e))}</b>${자물}</div>${구간}
+      <div class="g140c"><div class="g9sec"><div class="g9k">${c.ph === 'ready' ? '준비' : 멈 ? '멈춤' : '운동 시간'}</div><div class="g9big" id="czt">${mmss(초)}</div>
         ${c.goal && !프 ? `<div class="g9bar"><i id="g9bar" style="width:${(p * 100).toFixed(1)}%"></i></div><div class="g9pgl"><b id="g9pct">${Math.round(p * 100)}%</b><span>목표 ${c.goal}분${c.stp ? ' · ' + (+c.stp).toLocaleString() + '걸음' : ''}</span></div>` : c.stp && !프 ? `<div class="g9pgl"><span>목표 ${(+c.stp).toLocaleString()}걸음</span></div>` : ''}</div>
-      <div class="g9cells"><div><div class="g9k">${c.goal ? '남은 시간' : '이번 주'}</div><b id="g9left">${c.goal ? 남 : 주간유산소(mid)}<small>분</small></b></div><div><div class="g9k">지난번</div><b>${지 || '–'}<small>${지 ? '분' : ''}</small></b></div></div>
-      <div class="g9ctl">${c.ph === 'ready' ? 단('cz:go', 'play', '시작') : !멈 ? 단('cz:pause', 'pause', '잠시 멈춤') : 단('cz:pause', 'play', '이어서', 1) + 단('cz:stop', 'stop', '종료')}</div></div>`; }
+      <div class="g9cells"><div><div class="g9k">${c.goal ? '남은 시간' : '이번 주'}</div><b id="g9left">${c.goal ? 남 : 주간유산소(mid)}<small>분</small></b></div><div><div class="g9k">지난번</div><b>${지 || '–'}<small>${지 ? '분' : ''}</small></b></div></div></div>
+      <div class="g9ctl">${c.ph === 'ready' ? 단('cz:go', 'play', '시작') : 단('cz:pause', 멈 ? 'play' : 'pause', 멈 ? '이어서 하기' : '잠시 멈춤', 1) + 단('cz:stop', 'stop', '종료')}</div></div>`; }
   let h = g9옛판(cur, e, mid); const 분 = Math.max(1, Math.round(c.acc / 60));
   const 전 = lastRuns(cur.ex, undefined, mid, 6).map(r => +((r.sets || [])[0] || {}).reps || 0).filter(Boolean).reverse(), 줄 = 전.concat([분]), 큰 = Math.max(...줄);
   const 배지 = !지 ? '첫 기록' : 분 > 지 ? '▲ 지난번보다 ' + (분 - 지) + '분 더' : 분 === 지 ? '지난번과 같아요' : '지난번 ' + 지 + '분';
@@ -19602,7 +19639,7 @@ const g9옛판 = 유산소판;
       ${줄.length > 1 ? `<div class="g9ch"><div class="g9k">최근 ${줄.length}번 · 운동 시간(분)</div><div class="g9bars g33">${줄.map((v, i, L) => `<span class="${i === L.length - 1 ? 'on' : ''}"><em>${v}</em><i style="height:${Math.max(8, v / 큰 * 100)}%"></i><u>${i === L.length - 1 ? '오늘' : (L.length - 1 - i) + '번 전'}</u></span>`).join('')}</div></div>` : ''}`)
     .replace(/<details class="czopt"><summary>[\s\S]*?<\/summary>/, `<details class="g9det"><summary><span class="t">속도 · 경사<small>선택 · 다음 운동 때 비교해 드려요</small></span><span class="go">＋ 입력</span></summary>${시간칸}`)
     .replace(/<button class="czbig" data-act="(cz:save|czsavefin)">[^<]*<\/button>/, (m, a) => `<button class="g9fin" data-act="${a}">저장</button>`)
-    .replace(/<button class="czback" data-act="cz:resume">[^<]*<\/button>/, `<div class="g9two"><button data-act="cz:resume">운동 이어서 하기</button>${유만733(live()) ? '<button class="g9x" data-act="g9del">운동 취소</button>' : ''}</div>`);
+    .replace(/<button class="czback" data-act="cz:resume">[^<]*<\/button>/, `<div class="g9two"><button data-act="cz:resume">이어서 하기</button>${유만733(live()) ? '<button class="g9x" data-act="g9del">운동 취소</button>' : ''}</div>`);
   return h.replace('<div class="czbox">', '<div class="czbox g9">'); };
 setInterval(() => { const w0 = live(), it0 = w0 && w0.items[w0.cur], c0 = it0 && it0.cs, 그칸 = document.getElementById('g9pgr'); if(그칸 && c0 && c0.prog && c0.on){ const 프 = 유샘플.find(x => x.id === c0.prog); if(프) 그칸.innerHTML = g9그래프(프, 유초(c0) / (유샘플분(프) * 60)); }
   const 막 = document.getElementById('g9bar'), w = live(); if(!막 || !w) return; const it = w.items[w.cur], c = it && it.cs; if(!c || c.ph !== 'go' || !c.goal) return;
@@ -20709,7 +20746,7 @@ ootdPick = function(wid, 갈){
 document.addEventListener('toggle', e => { const d = e.target; if(!(d instanceof HTMLDetailsElement)) return;
   if(d.open){ document.querySelectorAll('details.g30on').forEach(x => { if(x !== d){ x.open = false; x.classList.remove('g30on'); } }); d.classList.add('g30on'); }
   else d.classList.remove('g30on'); }, true);
-document.addEventListener('click', e => { const d = document.querySelector('details.g30on'); if(d && !d.contains(e.target)){ d.open = false; d.classList.remove('g30on'); } }, true);
+document.addEventListener('click', e => { const d = document.querySelector('details.g30on'); if(d && !d.contains(e.target)){ if(e.isTrusted && d.classList.contains('g30sheet')){ e.preventDefault(); e.stopImmediatePropagation(); } d.open = false; d.classList.remove('g30on'); } }, true);
 </script>
 <script>
 /* ㊹ 11/24 13:19 대표 「유산소 (끝) 화면이 휑하다니까 · 1분 · 첫 기록 · 아래 이어서 하기 · 기록 삭제는 옅은 선의 알약」
@@ -20778,7 +20815,7 @@ function g31댓글(k){ const x = (S.g31글 || [])[k]; if(!x) return; if(x[4]){ s
 let g31통과 = false;
 window.addEventListener('click', e => { if(g31통과 || S.screen !== 'workout' || !live()) return;      /* 11/24 18:5x 트레이너 수업 기록 · 1RM 도 같은 물음 */
   const el = e.target.closest && e.target.closest('#top .back, #tabs [data-act], [data-act^="go:"], [data-act^="tab:"]'); if(!el) return;
-  const a = el.getAttribute('data-act') || ''; if(a === 'go:workout' || a === 'go:pick' || a === 'wfback') return;      /* wfback = 유산소 한 종목에서 표로 (11/30) */      /* 11/26 16:38 대표 「종목 추가 누르니까 나갈 거냐고 묻는데 왜 이래」 — 종목 고르기(pick)는 기록 흐름 안의 이동 */
+  const a = el.getAttribute('data-act') || ''; if(a === 'go:workout' || a === 'go:pick' || (a === 'wfback' && !유하는중(live())) || document.querySelector('details.g30sheet[open]')) return;      /* wfback = 유산소 한 종목에서 표로 (11/30) */      /* 11/26 16:38 대표 「종목 추가 누르니까 나갈 거냐고 묻는데 왜 이래」 — 종목 고르기(pick)는 기록 흐름 안의 이동 */
   e.preventDefault(); e.stopImmediatePropagation(); window.__g31갈곳 = el;
   g31물음(el); }, true);
 /* 11/27 대표 「기록 중인데 뒤로 ○○ 할까요 · 이어서 하기 · 뒤로가기 · 삭제하고 나가기」 — 어디로 가는지 그대로 묻는다 */
@@ -20787,16 +20824,16 @@ function g31곳(el){ if(!el || (el.closest && el.closest('#top .back'))) return 
   if(!t || t.length > 6) return '';
   const c = t.charCodeAt(t.length - 1) - 0xAC00, 받 = c >= 0 && c < 11172 ? c % 28 : 0;
   return t + (받 === 0 || 받 === 8 ? '로' : '으로'); }
-function g31물음(el){ const 곳 = g31곳(el);
-  openSheet(() => `<div class="g31out"><div class="h2">기록 중인데 ${곳 ? 곳 + ' 갈까요?' : '나갈까요?'}</div><p>나가도 기록은 그대로 남아요<br>홈의 「이어서 기록」으로 돌아올 수 있어요</p>
-    <button class="btn main" data-act="g31out:stay">이어서 하기</button><button class="btn sub" data-act="g31out:go">${곳 ? 곳 + ' 가기' : '뒤로 가기'}</button><button class="g31del" data-act="g31out:del">삭제하고 나가기</button></div>`); }
+function g31물음(el){ const 곳 = g31곳(el), z = 유하는중(live()) && 유산소화면(live()), c = z && z.it.cs, 표로 = !!z && S.wfocus != null && 곳 === '뒤로'; const 글 = !z ? '나가도 기록은 그대로 남아요<br>홈의 「이어서 기록」으로 돌아올 수 있어요' : c.ph === 'in' ? '유산소를 아직 저장하지 않았어요<br>「유산소 저장」을 눌러 주세요' : (c.on ? '나가도 유산소 시간은 계속 가요' : '유산소 시간은 지금처럼 멈춰 있어요') + '<br>「유산소 종료」를 눌러야 저장돼요';      /* 표로 = 웨이트와 같이 하다 전체 기록표로 — 운동을 나가는 것이 아니라 삭제는 안 보임 */
+  openSheet(() => `<div class="g31out"><div class="h2">기록 중인데 ${곳 ? 곳 + ' 갈까요?' : '나갈까요?'}</div><p>${글}</p>
+    <button class="btn main" data-act="g31out:stay">이어서 하기</button>${z ? `<button class="btn sub" data-act="g31out:end">${c.ph === 'in' ? '유산소 저장' : '유산소 종료'}</button>` : ''}<button class="btn sub" data-act="g31out:go">${곳 ? 곳 + ' 가기' : '뒤로 가기'}</button>${표로 ? '' : '<button class="g31del" data-act="g31out:del">삭제하고 나가기</button>'}</div>`); }
 /* 폰 「뒤로」(기록 뒤로) — 앱의 popstate 보다 먼저 받는다(같은 window 의 capture 가 먼저 돈다) · 11/24 대표 「1RM 에서 뒤로가기 해도 물음 팝업이 하단에서 안 뜨고」 */
 window.g31뒤로 = () => { if(window.__g31넘김){ window.__g31넘김 = false; return false; }      /* 11/26 대표 「기록 중 뒤로 → 나가기 누르면 같은 창이 한 번 더」 — 「나가기」 가 누른 뒤로 단추의 history.back 이 늦게 돌아와 또 물었다 → 한 번 넘김 */
-  if(g31통과 || S.screen !== 'workout' || !live()) return false; window.__g31갈곳 = 'back'; g31물음(); return true; };
+  if(g31통과 || S.screen !== 'workout' || !live()) return false; if(S.wfocus != null && 유산소화면(live()) && !유하는중(live())){ S.wfocus = null; render(); return true; } window.__g31갈곳 = 'back'; g31물음(); return true; };
 function g31나가기(갈){ closeSheet(); const el = window.__g31갈곳; window.__g31갈곳 = null;
-  if(갈 === 'del'){ setTimeout(() => { const x = document.createElement('button'); x.setAttribute('data-act', 'askcancel'); x.style.display = 'none'; document.body.appendChild(x); x.click(); x.remove(); }, 220); return; }      /* 11/24 16:31 대표 「뒤로가기 할 때 기록 삭제 단추도」 — 원래 「기록 삭제」 길(확인 창 그대로) */
+  if(갈 === 'end'){ setTimeout(() => { const b = document.querySelector('#main [data-act="cz:stop"], #main .g9fin'); if(b) b.click(); }, 220); return; } if(갈 === 'del'){ setTimeout(() => { const x = document.createElement('button'); x.setAttribute('data-act', 'askcancel'); x.style.display = 'none'; document.body.appendChild(x); x.click(); x.remove(); }, 220); return; }      /* 11/24 16:31 대표 「뒤로가기 할 때 기록 삭제 단추도」 — 원래 「기록 삭제」 길(확인 창 그대로) */
   if(갈 !== 'go' || !el) return;
-  if(el === 'back'){ setTimeout(() => { g31통과 = true; try{ popScreen(); }finally{ g31통과 = false; } }, 220); return; }
+  if(el === 'back'){ setTimeout(() => { if(S.wfocus != null && 유산소화면(live())){ S.wfocus = null; render(); return; } g31통과 = true; try{ popScreen(); }finally{ g31통과 = false; } }, 220); return; }
   setTimeout(() => { g31통과 = true; window.__g31넘김 = true; setTimeout(() => { window.__g31넘김 = false; }, 1500); try{ const 지금 = el.isConnected ? el : (el.getAttribute && el.getAttribute('data-act') ? [...document.querySelectorAll('[data-act="' + el.getAttribute('data-act') + '"]')].find(x => x.getClientRects().length) : null); const 일 = (지금 || el).getAttribute && (지금 || el).getAttribute('data-act') || ''; if(/^tab:/.test(일)){ S.tab = 일.slice(4); goRoot(일.slice(4)); } else if(지금) 지금.click(); else popScreen();      /* tab: 은 옛 「나가기」 확인(sheetLeave)이 한 번 더 붙잡아서 바로 그 탭으로 (11/27 앱 길 시험 M20) */ }finally{ g31통과 = false; } }, 220); }
 
 /* ③ 루틴 선택 B — 주목 옮김 */
@@ -21635,7 +21672,7 @@ const g76옛한장 = 지난기록한장;
 지난기록한장 = function(w, o){ o = o || {}; if(!o.tr || !세트있나(w)) return g76옛한장.apply(this, arguments);
   const 요 = '일월화수목금토'[new Date(w.date + 'T00:00:00').getDay()], 수업 = (w.kind || '') === '수업', r = w.rid && rOf(w.rid);
   const its = (w.items || []).filter(it => it.sets && it.sets.length && !isMemo(it.ex));
-  const 루 = r ? `<div class="g76rt"><i>루틴 ${esc(String(r.no || ''))}</i>${esc(r.n || '')}</div>` : (w.title ? `<div class="g76rt">${esc(w.title)}</div>` : '');
+  const 루 = r ? `<div class="g76rt"><i>루틴 ${esc(String(r.no || ''))}</i>${esc(r.n || '')}</div>` : (w.title && !w.items.some(it => [exName(it.ex, it.va), (exOf(it.ex) || {}).n, 유이름(exOf(it.ex) || { n:'' })].includes(w.title)) ? `<div class="g76rt">${esc(w.title)}</div>` : '');
   const 메 = (D.cm || []).filter(c => c.wid === w.id && c.ex === 'memo').map(c => c.tx).filter(Boolean);
   return `<div class="tmrc g76${수업 ? '' : ' self'}" data-act="tw:${w.id}">
     <div class="g76top">${회원기록인가(w) ? '' : `<button class="g76fix" data-act="recfix:${w.id}">수정</button>`}</div>
@@ -21832,11 +21869,11 @@ g85창 = function(d){ const ws = g86날(d); if(!ws.length) return; S.g85열 = d;
   if(수 && w !== 수 && 이0[i] === '나머지') c = c.replace(/(<span class="g76k[^"]*">[^<]*<\/span>)/, '$1<span class="g75tag">수업 후 나머지</span>');
   /* 11/29 13:46 대표 「이 기록으로 시작이 아래에 있으면 누르기 힘들다 · 광택 버전으로 하단에 계속 보이게 · 기록 삭제 뒤로가기는 상단에 · 규칙에 맞춰」
      → 시작 단추 = 창 아래 고정(주 단추 52 + 광택) · 「‹ 뒤로」 = 제목 줄 오른쪽 위(g120 · 11/27 21:28 규칙) · 「기록 삭제」 = 날짜 옆 작은 글(뒤로와 떨어뜨림 · 확인 창은 그대로) */
-  c = c.replace(/<button class="btn main sm tlgo" data-act="again:[^"]*">[^<]*<\/button>/, '');
-  const 삭제 = S.who !== 'tr' && w.kind !== '수업' && w.date >= 날뒤(TODAY, -7) ? `<button class="g107del" data-act="g107del:${w.id}">기록 삭제</button>` : '';      /* 11/27 대표 — 회원 본인 개인운동만 · 7일 안 */
+  c = c.replace(/<button class="btn main sm tlgo" data-act="again:[^"]*">[^<]*<\/button>/, '').replace(/<div class="g76top">([\s\S]*?)<\/div>\s*<div class="g76hd">([\s\S]*?)<\/div>/, (m, 단, 머) => `<div class="g76hd g141hd">${머.replace(/<span class="g76d">[^<]*<\/span>/, '').replace('>수업<', '>PT 수업<')}<span class="g141b">${단}</span></div>`).replace(/<div class="tmfig tmfig2">\s*<\/div>/, '');
+  const 삭제 = S.who !== 'tr' && w.kind !== '수업' && w.date >= 날뒤(TODAY, -7) ? `<button class="g107del g141del" data-act="g107del:${w.id}">기록 삭제</button>` : ''; if(삭제) c = c.replace(/<\/div>\s*$/, 삭제 + '</div>');      /* 11/27 대표 — 회원 본인 개인운동만 · 7일 안 */
   const 뒤로 = S.g86from === 'g137' ? '<button class="g120top" data-act="g137o">‹ 뒤로</button>' : S.g86from === 'myrecs' ? '<button class="g120top" data-act="myrecs">‹ 뒤로</button>' : '';      /* 기록 탭에서 바로 연 첫 창엔 뒤로 없음(입구 = 출구) */
-  openSheet(() => `<div class="h2 g120hd g131hd"><span class="g131t">${esc(dateTxt(d))} (${요})${ws.length > 1 ? ` <small>운동 ${ws.length}</small>` : ''}${삭제}</span>${뒤로}</div>
-    ${ws.length > 1 ? `<div class="g86seg">${ws.map((x, k) => `<button class="${k === i ? 'on ' : ''}${이0[k] === 'PT 수업' ? 'su' : 'pe'}" data-act="g86t:${d}:${k}">${이[k]} · ${g86종(x).length}종목</button>`).join('')}</div>` : ''}
+  openSheet(() => `<div class="h2 g120hd g131hd"><span class="g131t">${esc(dateTxt(d))} (${요})${ws.length > 1 ? ` <small>운동 ${ws.length}</small>` : ''}</span>${뒤로}</div>
+    ${ws.length > 1 ? `<div class="g86seg">${ws.map((x, k) => `<button class="${k === i ? 'on ' : ''}${이0[k] === 'PT 수업' ? 'su' : 'pe'}" data-act="g86t:${d}:${k}">${이[k]}<small>${g86종(x).length}종목</small></button>`).join('')}</div>` : ''}
     <div class="tmrs g77sh g82sh g85sh">${c}</div>
     <button class="btn main g131go" data-act="${ws.length > 1 ? 'g86p:' + d : 'again:' + w.id}">이 기록으로 시작</button>`); };
 /* 지난 기록 지우기 — 확인 창 한 번 */
@@ -21854,7 +21891,7 @@ function g86시작(d){ const ws = g86날(d), k = S.g86골 && S.g86골.d === d ? 
   const 고른 = k === 'all' ? ws : [ws[+k]].filter(Boolean); if(!고른.length) return;
   if(고른.length === 1){ S.g86골 = null; const b = document.createElement('button'); b.setAttribute('data-act', 'again:' + 고른[0].id); b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); return; }
   closeSheet(); if(liveOf(S.mid)){ g118하던(); return; }
-  const 것들 = 고른.flatMap(g86종).map(it => { const f = it.sets[0]; return { ex:it.ex, va:it.va, rest:60, locked:false, sec:0, startAt:Date.now(), sets:[{ kg:f.kg || 0, reps:f.reps || (exOf(it.ex).cardio ? 20 : 10), spd:f.spd, done:false }] }; });
+  const 것들 = 고른.flatMap(g86종).map(it => { const f = it.sets[0]; return { ex:it.ex, va:it.va, rest:60, locked:false, sec:0, startAt:Date.now(), sets:[{ kg:f.kg || 0, reps:f.reps || (exOf(it.ex).cardio ? 20 : 10), spd:유속정상(it.ex, f.spd), done:false }] }; });
   S.g86골 = null; newLive('지난 운동 그대로', 것들, '개인운동', null); }
 window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act^="g86"], #sheetbox .g86pick [data-act^="g85d:"]'); if(!b) return;
   const [k, d, x] = b.getAttribute('data-act').split(':'); e.preventDefault(); e.stopImmediatePropagation();
