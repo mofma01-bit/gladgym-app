@@ -625,7 +625,7 @@ html.app .tst{background:#3a2a1c;color:#fbf8f4;border-radius:14px}
   /* 답 → 계산기 칸 */
   const 채움 = () => { const a = 요청.답, b = 요청.몸, c = 요청.상담, 유지 = a.goal === '지금 유지'; if(!b) return;
     const 일 = Math.max(1, Math.round((new Date(a.date + 'T00:00:00') - new Date((a.from > 뒤(0) ? a.from : 뒤(0)) + 'T00:00:00')) / 86400000)), 끼 = parseInt(a.meals, 10);
-    Object.assign(S, { 성:c.sex, 나이:나이(c.birth), 키:c.height, 몸:b.w, 체:b.fp, 근:b.m || '', 기초:b.bmr || '', 목근:'', 목:유지 ? b.w : a.tw, 주:유지 ? 0 : Math.round(일 / 7 * 1000) / 1000,
+    Object.assign(S, { 성:c.sex, 나이:c.birth ? 나이(c.birth) : '', 키:c.height || '', 몸:b.w, 체:b.fp, 근:b.m || '', 기초:b.bmr || '', 목근:'', 목:유지 ? b.w : a.tw, 주:유지 ? 0 : Math.round(일 / 7 * 1000) / 1000,
       활:Math.max(0, 활키.indexOf(a.act)), 목형:{ '체중 감량':'감량목표', '근육 늘리기':'벌크업', '지금 유지':'유지' }[a.goal] || '감량목표', kc직접:'', 단g:'', 탄기준:'권장', 지상:25,
       간식:false, 스:'일상', 식:'일반', 약:false, 고정:[], 술:{ 횟:0, 종:[], 양:'1' }, 씨:0, 팝:'', 끼수:Math.max(2, 끼), 때:끼 === 1 ? '간헐적 단식' : '평소대로', 단식형:끼 === 1 ? '한끼' : '16-8' }); };
   const 맞춰짜기 = () => { S.판 = 짜기(계산()); S.틀 = null; const r = 계산(); if(Math.abs(합(S.판, 2) - r.kcal) > 100) 양맞춤(S.판, r); };
@@ -671,8 +671,8 @@ html.app .tst{background:#3a2a1c;color:#fbf8f4;border-radius:14px}
       <div class="z_bt"><span>지금 양</span><span class="z_st"><button data-a="양:${a}:${b}:-.5" aria-label="줄이기">−</button><b>${수(x[1])}</b><button data-a="양:${a}:${b}:.5" aria-label="늘리기">＋</button></span><button class="z_tx" data-e="빼">삭제</button></div></div>`; };
   const 화면 = () => { const a = 요청.답, b = 요청.몸, 유지 = a.goal === '지금 유지', 월일 = d => (+d.slice(5, 7)) + '월 ' + (+d.slice(8)) + '일', r = b ? 계산() : null, 판 = S.판, K = b ? Math.round(합(판, 2) + (판.술하루 || 0)) : 0;
     const 머 = `<div class="z_hd"><div><b>${글(요청.이름)} 회원 식단</b><small>${b ? '맞는지 확인하고 보내 주세요' : 요청.때 + ' 요청'}</small></div><button class="z_back" data-e="닫">‹ 뒤로</button></div>`;
-    const 요약 = [a.goal, (b ? b.w : '측정 전') + (유지 ? (b ? 'kg' : '') : ' → ' + a.tw + 'kg'), 유지 ? '' : 월일(a.from) + ' ~ ' + 월일(a.date), 활[Math.max(0, 활키.indexOf(a.act))][0].replace('<br>', ' '), a.days ? '1주일에 ' + a.days : '', '하루 ' + a.meals].filter(Boolean).map(t => `<span>${글(t)}</span>`).join('');
-    if(!b) return `<div class="z_bx">${머}<div class="z_cd z_sm">${요약}</div><div class="z_wn">인바디 측정이 필요해요<br>측정하면 칼로리와 식단이 자동으로 나와요</div><div class="z_ft"><button class="z_go" disabled>회원 앱에 보내기</button></div></div>`;
+    const c = 요청.상담 || {}, 요약 = [c.sex ? (c.sex === '남' ? '남성' : '여성') : '', c.birth ? 나이(c.birth) + '세' : '', c.height ? c.height + 'cm' : '', b && b.직접 ? '몸무게 직접 입력' : '', a.goal, (b ? b.w : '측정 전') + (유지 ? (b ? 'kg' : '') : ' → ' + a.tw + 'kg'), 유지 ? '' : 월일(a.from) + ' ~ ' + 월일(a.date), 활[Math.max(0, 활키.indexOf(a.act))][0].replace('<br>', ' '), a.days ? '1주일에 ' + a.days : '', '하루 ' + a.meals].filter(Boolean).map(t => `<span>${글(t)}</span>`).join('');
+    if(!b) return `<div class="z_bx">${머}<div class="z_cd z_sm">${요약}</div><div class="z_wn">지금 몸무게가 필요해요<br>입력하면 칼로리와 식단이 자동으로 나와요</div><div class="z_ft"><button class="z_go" disabled>회원 앱에 보내기</button></div></div>`;
     return `<div class="z_bx">${머}
       <div class="z_cd"><div class="z_kc"><div><small>하루 칼로리</small>${Z.적 ? `<span class="z_in"><input id="ezkc" inputmode="numeric" maxlength="4" value="${r.kcal}" aria-label="하루 칼로리"><i>kcal</i></span>` : `<button class="z_n" data-e="적" aria-label="칼로리 수정">${수자(r.kcal)}<i>kcal</i></button>`}</div>${Z.적 ? '<button class="z_ok2" data-e="적완">완료</button>' : '<button class="z_tx" data-e="적">수정</button>'}</div>
         ${+S.kc직접 > 0 && S.kc직접 !== r.자동 ? `<div class="z_au"><span>자동 계산은 ${수자(r.자동)}kcal</span><button class="z_tx" data-e="자동">자동으로</button></div>` : ''}
