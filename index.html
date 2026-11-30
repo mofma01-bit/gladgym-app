@@ -6103,7 +6103,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '609';
+const BUILD = '610';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6412,7 +6412,7 @@ async function boot(){
     sget('routines?select=*&order=no'),
     sget('routine_items?select=*&order=sort'),
     sget('assignments?select=*'),
-    sget('workouts?select=*&order=on_date.desc'),
+    전부받기('workouts?select=*&order=on_date.desc,id.desc'),
     전부받기('workout_items?select=*&order=id'),      /* ⛔ 한 번에 받으면 수파베이스가 1000줄에서 자른다 — 11/13 실측 종목 1471 · 세트 4154 중 1000 만 와서 최근 기록 84개가 「기록 없음」 · 1000줄씩 4개 동시로 끝까지 (순서 = id · sort 는 같은 값이 많아 나눠 받으면 빠지거나 겹친다) */
     전부받기('workout_sets?select=*&order=id'),
     sget('comments?select=*&order=created_at.desc&limit=300'),
@@ -8996,7 +8996,7 @@ function vRoutines(){
   const rs=볼루틴(S.mid), t=회원지정(S.mid);
   return { top: bar('내 루틴표', `<span class="sub">${rs.length}개</span>`, 'go:start'), body: 지난운동띠(S.mid) +
     (rs.length? rs.slice().sort((a, b) => { const 추 = (오늘추천(S.mid) || {}).r, 값 = x => (t && t.rid === x.id) ? 2 : x === 추 ? 1 : 0; return 값(b) - 값(a); }).map(r=>{ const rc=null;
-      return `<button class="card rowc ${t&&t.rid===r.id?'gold':'plan'}${(t&&t.rid===r.id) || (오늘추천(S.mid) || {}).r === r ? ' ggpulse' : ''}" data-act="rt:${r.id}"${!(t&&t.rid===r.id) && (lastRealWorkouts()[0] || {}).rid === r.id ? ' style="opacity:.5"' : ''}>
+      return `<button class="card rowc ${t&&t.rid===r.id?'gold':'plan'}${(t&&t.rid===r.id) || (오늘추천(S.mid) || {}).r === r ? ' ggpulse' : ''}" data-act="rt:${r.id}">
       <div class="rtb"><div class="nm ${t&&t.rid===r.id?'g':''}">루틴 ${r.no} · ${esc(r.n)}${t&&t.rid===r.id ? ' <span class="pill">트레이너 지정</span>' : (오늘추천(S.mid) || {}).r === r ? ' <span class="pill" style="background:rgba(143,209,196,0.18);color:#2e4f59">오늘 추천</span>' : (lastRealWorkouts()[0] || {}).rid === r.id ? ' <span class="pill" style="background:#f6f1ea;color:#6f4a2f">직전에 함 · ' + (d => d === TODAY ? '오늘' : d === addDays(TODAY, -1) ? '어제' : (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)))(lastRealWorkouts()[0].date) + '</span>' : ''}</div>${!(t&&t.rid===r.id) && (오늘추천(S.mid) || {}).r === r ? `<div class="sm" style="color:#2e4f59">${esc(오늘추천(S.mid).왜)}</div>` : ''}
       ${루틴그림칸(r)}<div class="rvex">${esc(루틴이름줄(r))}</div>
       <div class="sm">${r.purpose ? esc(r.purpose) + '<br>' : ''}${r.items.length}종목 · 예상 ${estMin(r)}분${넣은이표(r, true) ? '<br>' + 넣은이표(r, true) : ''}</div></div>
@@ -9088,7 +9088,7 @@ function 오늘추천(mid){ const 내 = myRoutines(mid), rs = 내.length ? 내 :
   const ws = lastRealWorkouts(), w = ws[0], 부 = it => (exOf(it.ex) || {}).p, 부들 = r => new Set(r.items.map(부).filter(Boolean)), 지난부 = w ? new Set(w.items.filter(i => (i.sets || []).length).map(부).filter(Boolean)) : new Set();
   const 겹침 = r => [...부들(r)].some(p => 지난부.has(p));
   const i = w ? rs.findIndex(r => r.id === w.rid) : -1;
-  if(i >= 0){ for(let k = 1; k <= rs.length; k++){ const r = rs[(i + k) % rs.length]; if(!겹침(r) || k === rs.length) return { r, 왜:'지난번 루틴 ' + rs[i].no + ' 다음 차례예요' }; } }
+  if(i >= 0){ for(let k = 1; k < rs.length; k++){ const r = rs[(i + k) % rs.length]; if(!겹침(r)) return { r, 왜:'지난번 루틴 ' + rs[i].no + ' 다음 차례예요' }; } return { r:rs[(i + 1) % rs.length], 왜:'지난번 루틴 ' + rs[i].no + ' 다음 차례예요' }; }
   const 칠일 = ws.filter(x => x.date >= (d => { const t = new Date(TODAY + 'T12:00:00'); t.setDate(t.getDate() - 7); return t.toISOString().slice(0, 10); })()), 셈 = {};
   칠일.forEach(x => x.items.forEach(it => { const p = 부(it); if(p) 셈[p] = (셈[p] || 0) + (it.sets || []).length; }));
   const 점 = r => [...부들(r)].reduce((a, p) => a + (셈[p] || 0), 0) / Math.max(1, 부들(r).size);
@@ -10079,7 +10079,9 @@ function 이달판(이달, 수업, 개인, 합){ const 부 = {};
   return `<div class="rp3mo"><div class="big">벌써 <b>${이달.length}번</b> 운동했어요${총 > 0 ? `<br>모두 <em>${총.toLocaleString()}kg</em>을 들었어요` : ''}</div>
     <div class="row"><span>🏋 수업 ${수업}</span><span>🏃 개인운동 ${개인}</span></div>
     ${줄.length ? `<div class="pr"><div class="h2">부위별로 든 무게</div>${줄.map(([k, v]) => `<div class="rp3pl"><span class="k"><i style="background:${부위색[k] || '#9a938a'}"></i>${esc(k)}</span><span class="b"><i style="width:${Math.max(4, Math.round(v / 최 * 100))}%;background:${부위색[k] || '#9a938a'}"></i></span><b>${Math.round(v).toLocaleString()}kg</b></div>`).join('')}</div>` : ''}</div>`; }
-function 몸판묶음(w){ const tr = S.who === 'tr' || 샘플판, 있음 = 칠선들(w).length;      /* 샘플도 실제 기록 화면과 똑같이 (2026-11-01 대표) */ if(!tr && !있음) return ''; setTimeout(몸판그리기, 0); const 열기 = tr ? ` data-act="bpopen:${esc(w.id)}"` : '';
+function 몸판묶음(w){ const tr = S.who === 'tr', 있음 = 칠선들(w).length;      /* 11/30 회원 = 오늘 할 종목의 부위가 저절로(샘플 · 실제가 같은 길 — 전엔 샘플에만 그림이 나왔다) */
+  if(!tr && !있음){ const 칸 = [...new Set((w.items || []).filter(it => !isMemo(it.ex) && !(exOf(it.ex) || {}).cardio).flatMap(it => 근칸of(it.ex)))]; if(!칸.length) return ''; setTimeout(몸2채우기, 0);
+    return `<div class="bwrap g136b"><img class="b2d" data-k="${esc(칸.join(','))}" alt="오늘 할 운동 부위"></div>`; } setTimeout(몸판그리기, 0); const 열기 = tr ? ` data-act="bpopen:${esc(w.id)}"` : '';
   return `<div class="bwrap"><div class="bpad"${열기} data-w="${esc(w.id)}"><canvas width="1024" height="1024"></canvas><img src="img/body-plan.png" alt="몸 그림" draggable="false"></div>${tr ? `<div class="bdone"><button class="chip" data-act="bpopen:${esc(w.id)}">${있음 ? '칠한 그림 수정' : '몸 색칠하기'}</button></div>` : ''}</div>`; }
 function 칠창열기(id){ document.getElementById('bpfull')?.remove(); const o = document.createElement('div'); o.id = 'bpfull';
   o.innerHTML = `<div class="bphd"><b>몸 색칠하기</b><button class="chip on" data-act="bpclose">완료</button></div><div class="bpmid"><div class="bpad edit" data-w="${esc(id)}"><canvas width="1024" height="1024"></canvas><img src="img/body-plan.png" alt="몸 그림" draggable="false"></div></div>${붓줄(id)}`;
@@ -10290,7 +10292,7 @@ function 플래너화면(w){
   const c0 = 쉼설정(), 도는중 = !!(S.rest && S.rest.until), 혼자 = !수업 && !tr;
   return {
     top: bar('운동 중', 윗시계(w), 'askleave'),
-    keepScroll:true, notabs: !tr, body:`
+    keepScroll:true, body:`
     ${tr ? 주기줄(wmid, 'tsub:cycle:' + wmid, true) : ''}
     <div class="pl-hd"><b>${dateTxt(w.기록날 || w.date || TODAY)}</b><span class="k">${수업 ? '수업' : '개인운동'}</span>${tr ? '' : '<span style="flex:1"></span><button class="wrchip" data-act="plmore">⋯ 더 보기</button>'}</div>
     ${몸판묶음(w)}
@@ -10577,8 +10579,21 @@ function 유처음(cur, e, mid){
     dist: 바탕.dist != null ? +바탕.dist : (종==='야외' ? 3 : 0) };
   return cur.cs;
 }
-const 유거리 = c => c.잡==='거' ? c.dist : +(c.spd * c.acc / 3600).toFixed(2);
-const 유속도 = c => c.잡==='속' ? c.spd : +(c.acc ? c.dist / (c.acc / 3600) : 0).toFixed(1);
+const 유셈초 = c => Math.max(60, c.acc || 0), 유위 = { dist:100, spd:30 };
+const 유속셈 = c => { const v = +(c.dist / (유셈초(c) / 3600)).toFixed(1); return v <= 유위.spd ? v : null; };
+const 유거리 = c => c.잡==='속' ? +(c.spd * 유셈초(c) / 3600).toFixed(2) : c.dist;
+const 유속도 = c => { const v = c.잡==='거' ? 유속셈(c) : null; return v == null ? c.spd : v; };
+const 유안맞음 = c => c.잡==='거' && 유속셈(c) == null;
+const 유숫자 = v => { const s = String(v).replace(/[^0-9.,]/g, ''), z = (s.includes('.') ? s : s.replace(/,([0-9]{1,2})$/, '.$1')).replace(/,/g, ''); return z === '' ? 0 : Number(z); };
+function 유넣기(c, 종, 키, n){ if(종 !== '속경'){ c[키] = n; return; }
+  if(키 === 'spd' && c.잡 === '거') c.dist = 유거리(c); if(키 === 'dist' && c.잡 === '속') c.spd = 유속도(c);
+  c.직 = c.직 || {}; c.직[키] = n > 0; c[키] = n; c.잡 = c.직.dist && c.직.spd ? '둘' : c.직.dist ? '거' : '속'; }
+/* 값만 바꿔 놓기 — 화면 · 입력 창 · 그래프는 그대로 */
+function 유새로(){ const z = 지금종목(), 판 = document.querySelector('#main .czbox'); if(!z || !z.cur.cs || z.cur.cs.ph !== 'in' || !판 || !판.querySelector('[data-cz]')){ render(); return; }
+  const 새 = document.createElement('div'); 새.innerHTML = 유산소판(z.cur, exOf(z.cur.ex), (live() || {}).mid);
+  const 옛칸 = [...판.querySelectorAll('[data-cz]')], 새칸 = [...새.querySelectorAll('[data-cz]')]; if(옛칸.map(e => e.dataset.cz).join() !== 새칸.map(e => e.dataset.cz).join()){ render(); return; }
+  옛칸.forEach((e, i) => { e.value = 새칸[i].value; const a = e.closest('.czrow'), b = 새칸[i].closest('.czrow'); if(a && b) a.classList.toggle('cal', b.classList.contains('cal')); });
+  ['.czlk', '.czrow .pc', '.czsum .tt', '.g9big', '.g9badge', '.g9ch'].forEach(q => { const a = 판.querySelector(q), b = 새.querySelector(q); if(a && b && a.innerHTML !== b.innerHTML) a.innerHTML = b.innerHTML; if(a && b && q === '.czlk') a.className = b.className; }); }
 const 페이스 = (초, km) => { if(!(km > 0) || !(초 > 0)) return '—'; const p = 초 / km; return Math.floor(p/60) + '분 ' + String(Math.round(p%60)).padStart(2,'0') + '초'; };
 function 주간유산소(mid){
   const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
@@ -10621,9 +10636,9 @@ function 유산소판(cur, e, mid){
       <span class="v"><input type="text" inputmode="decimal" data-cz="${키}" value="${값}" aria-label="${이름}"><small>${단위}</small></span><button class="pm" data-act="cz:d:${키}:${걸음}" aria-label="${이름} 올리기">＋</button></div>`;
   return `<div class="czbox"><div class="czsum"><div><div class="nn">운동 시간</div><div class="tt">${mmss(c.acc)}</div></div>
         <label>시간 수정 <input type="text" inputmode="numeric" data-cz="min" value="${Math.max(1, Math.round(c.acc/60))}" aria-label="운동 시간(분)">분</label></div>
-      ${S.who === 'tr' ? '' : '<details class="czopt"><summary>속도 · 경사 입력<small>입력하지 않아도 돼요</small></summary>'}${종==='야외' ? 칸('거리', 'km', 'dist', c.dist.toFixed(1), 0.1) + `<div class="czrow"><span class="k">페이스<small>1km 에</small></span><span class="v pc">${페이스(c.acc, c.dist)}</span></div>`
-        : 종==='속경' ? 칸('거리', 'km', 'dist', 유거리(c).toFixed(2), 0.1, c.잡==='속') + 칸('속도', 'km/h', 'spd', 유속도(c).toFixed(1), 0.5, c.잡==='거')
-            + `<div class="czlk">거리 · 속도 중 하나만 입력하면 됩니다 · 초록은 계산된 값</div>` + 칸('경사', '도', 'inc', c.inc, 1)
+      ${S.who === 'tr' ? '' : '<details class="czopt"><summary>속도 · 경사 입력<small>입력하지 않아도 돼요</small></summary>'}${종==='야외' ? 칸('거리', 'km', 'dist', c.dist.toFixed(1), 0.1) + `<div class="czrow"><span class="k">페이스<small>1km 에</small></span><span class="v pc">${c.dist / (유셈초(c) / 3600) > 60 ? '—' : 페이스(유셈초(c), c.dist)}</span></div>`
+        : 종==='속경' ? 칸('거리', 'km', 'dist', 유거리(c).toFixed(2), 0.1, c.잡==='속') + 칸('속도', 'km/h', 'spd', 유속도(c).toFixed(1), 0.5, c.잡==='거' && !유안맞음(c))
+            + `<div class="czlk${유안맞음(c) ? ' no' : ''}">${유안맞음(c) ? '운동 시간을 확인해 주세요 · 속도는 계산하지 않았어요' : c.잡 === '둘' ? '입력한 값 그대로 저장돼요' : '거리 · 속도 중 하나만 입력하면 됩니다 · 초록은 계산된 값'}</div>` + 칸('경사', '도', 'inc', c.inc, 1)
         : 칸('강도', '단계', 'spd', c.spd, 1)}${S.who === 'tr' ? '' : '</details>'}
       ${S.who === 'tr' ? '' : '<div hidden>'}<span class="lbl">느낌</span>
       <div class="czfeel">${['가볍게','보통','힘들게'].map(x => `<button class="${c.feel===x ? 'on' : ''}" data-act="cz:feel:${x}">${x}</button>`).join('')}</div>
@@ -10897,7 +10912,6 @@ function vSummary(){
             ((D.bph||[]).filter(x => x.kind==='ootd' && x.mid===w.mid && (x.memo===w.id || x.date===w.date)).slice(-1)[0])}
          ${수업 && S.who === 'tr' ? `<div class="g45grid"><button class="g45 g45m" data-act="ootd:${w.id}"><i>${svg('h_cam',22)}</i><b>${ootd찍었나(w) ? '오운완 다시 찍기' : '오운완 찍기'}</b><small>오늘 기록이 얹힌 한 장</small></button><button class="g45" data-act="pair:${w.id}"><i>${svg('h_hands',22)}</i><b>회원과 함께 찍기</b><small>둘이 같이 한 장</small></button><button class="g45" data-act="zjopen:${w.mid}:개인운동"><i>${svg('h_dumb',22)}</i><b>개인운동 지정</b><small>혼자 할 운동</small></button><button class="g45" data-act="zjopen:${w.mid}:수업"><i>${svg('h_cal',22)}</i><b>다음 수업 지정</b><small>${rOf((수업예약(w.mid) || {}).rid) ? '지금 루틴 ' + rOf(수업예약(w.mid).rid).no : '미리 정해 두기'}</small></button></div>` : ''}
          ${수업 && S.who === 'tr' ? '' : `<button class="btn ${ootd찍었나(w) ? 'sub' : 'gold'}" data-act="ootd:${w.id}">${svg('h_cam',19)} ${ootd찍었나(w) ? '오운완 다시 찍기' : '오운완 찍기'}</button>
-         ${ootd찍었나(w) ? '' : `<div class="cyfoot" style="justify-content:center"><span>사진에 오늘 한 종목 · 세트 · 총 무게가 얹힌 한 장이 만들어집니다</span></div>`}
          ${수업 ? `<button class="btn sub" data-act="pair:${w.id}">${svg('h_hands',19)} 회원과 같이 찍기</button>` : ''}`}
          ${false ? `<button class="btn sub endfix" data-act="myfix:${w.id}">기록 수정<small>${w.items.some(it => (exOf(it.ex) || {}).cardio && it.sets.some(x => !x.spd)) ? '속도 · 경사가 비어 있어요' : '무게 · 횟수 · 시간 · 속도 · 경사'}</small></button>` : ''}`      /* 운동 끝 화면에서 바로 수정 — 웨이트 · 유산소 같이 (2026-11-24 23:34 대표 「유산소 마치고 여기서도 수정이 바로 · 유산소든 웨이트든」) */
       : `<div class="note">오운완은 <b>기록한 날에만</b> 찍을 수 있습니다</div>`}
@@ -10908,10 +10922,9 @@ function vSummary(){
       `<div class="tile"><span class="k">${esc(k)}</span><span class="v">${parseInt(durTxt(v))}<small> ${durTxt(v).slice(-1)}</small></span></div>`).join('')}</div>
     ${S.who==='tr' && 피드백0개(w.mid) ? `<div class="note" style="border-color:#e8b04b">
       <b style="color:#6f4a2f">피드백 0개</b><br>수업 ${수업횟수(w.mid)}번 동안 남긴 피드백이 없습니다<br>
-      아래 종목 옆 <b>💬</b> 를 눌러 주세요</div>` : ''}
+      아래 <b>「피드백 남기기」</b>를 눌러 주세요</div>` : ''}
     <span class="lbl">오늘은 여기까지</span>
     <div class="g44rec">${지난기록한장(w, { end:true })}</div>
-    ${S.who === 'tr' ? `<div class="g44fb"><b>종목 피드백</b><div>${w.items.filter(it => !isMemo(it.ex) && it.sets.length).map(it => { const n = cmOf(w.mid, it.ex, it.va).length; return `<button class="g44fc${n ? ' on' : ''}" data-act="exdw:${it.ex}:${it.va}:${w.mid}:${w.id}">${esc((exOf(it.ex) || {}).n || exName(it.ex, it.va))} <i>💬 ${n}</i></button>`; }).join('')}</div><button class="mu-go sm" data-act="bulkopen:${w.id}"><span class="e">📤</span><span>피드백 몰아서 올리기<small>사진 · 영상 여러 개 → 종목마다</small></span></button></div>` : ''}
     ${[].map(it=>{ const n = 0;
       return `<div class="card rowc"><div style="flex:1;min-width:0">
       <div class="nm">${esc(exName(it.ex,it.va))}</div>
@@ -10920,13 +10933,12 @@ function vSummary(){
         data-act="exdw:${it.ex}:${it.va}:${w.mid}:${w.id}">💬 ${n}</button>` : ''}
       </div>`; }).join('')}
     <div class="hr"></div>
-    <button class="btn ghost" data-act="resume:${w.id}">${수업 ? '수업 기록으로 돌아가기' : '운동 기록으로 돌아가기'}</button>
-    <div class="note">잘못 끝냈다면 기록하던 화면으로 돌아가 이어서 할 수 있어요</div>`,
+    <button class="btn sub g136r" data-act="resume:${w.id}">${수업 ? '수업 기록으로 돌아가기' : '운동 기록으로 돌아가기'}</button>`,
     foot: 수업
-      ? `<button class="btn sub" data-act="tw:${w.id}">피드백 남기기</button>
+      ? `<button class="btn sub" data-act="g136fb:${w.id}">피드백 남기기</button>
          <button class="btn main" data-act="tm:${w.mid}">회원 화면으로</button>`
       : S.who==='tr' ? `<button class="btn sub" data-act="ttab:t_today">홈으로</button>`
-      : `<button class="btn sub" data-act="tab:records">기록 보기</button>
+      : `<button class="btn sub" data-act="g136log">기록 보기</button>
          <button class="btn sub" data-act="tab:home">홈으로</button>` };
 }
 const 리포트링크 = (wid, 열) => location.origin + location.pathname + '?rp=' + (열 || wid);
@@ -16716,13 +16728,13 @@ function sheetPickMember(){
   openSheet(()=>{ const 진 = MEMBERS.filter(m => liveOf(m.id)), 예 = 오늘예약줄().filter(o => o.m && o.x['상태'] !== '노쇼' && !liveOf(o.m.id));
     const 줄 = (m, 위, 아래, act, go) => `<button class="mrow2 pkmem" data-nm="${esc(m.n)}" data-act="${act}">${위 ? `<span class="g110t">${위}</span>` : 얼굴갈래(m.id)}<span class="mt"><b>${esc(m.n)}</b><small>${아래}</small></span><em class="go">${go}</em></button>`;
     const 지 = m => D.today[m.id] && rOf(D.today[m.id].rid) ? `${지정이름(D.today[m.id].kind)} · 루틴 ${rOf(D.today[m.id].rid).no}` : '지정된 루틴 없음';
-    return `<div class="h2 g104h">수업 시작 <small>누구와 할까요</small></div>
+    return `<div class="h2 g104h">회원 검색</div>
     ${진.length ? `<span class="lbl">진행 중</span><div class="pkmems">${진.map(m => 줄(m, '', '이어서 기록', 'tgo:' + m.id, '이어서 ›')).join('')}</div>` : ''}
     <span class="lbl">오늘 예약 <small>${예.length}명</small></span>
-    ${예.length ? `<div class="pkmems">${예.map(o => 줄(o.m, esc(String(o.x['시각'] || '').slice(0, 5)), esc(예약종류(o.x)) + ' · ' + 지(o.m), 'tstartask:' + o.m.id, '시작 ›')).join('')}</div>` : '<div class="g110e">오늘 예약된 수업이 없어요</div>'}
+    ${예.length ? `<div class="pkmems">${예.map(o => 줄(o.m, esc(String(o.x['시각'] || '').slice(0, 5)), esc(예약종류(o.x)) + ' · ' + 지(o.m), 'g40go:' + o.m.id, '보기 ›')).join('')}</div>` : '<div class="g110e">오늘 예약된 수업이 없어요</div>'}
     <span class="lbl">다른 회원</span>
     <input class="search" id="g110q" type="text" placeholder="회원 이름으로 검색" autocomplete="off">
-    <div class="pkmems g110list">${MEMBERS.map(m => 줄(m, '', 지(m), 'tstartask:' + m.id, '시작 ›')).join('')}</div>
+    <div class="pkmems g110list">${MEMBERS.map(m => 줄(m, '', 지(m), 'g40go:' + m.id, '보기 ›')).join('')}</div>
     <button class="g110none g109none" data-act="g40new" hidden>앱에 없어요 · <b>전산에서 검색 ›</b></button>`; });
   setTimeout(g110거름, 0); }
 function g110거름(){ const q = document.getElementById('g110q'); if(!q) return; const v = q.value.trim(); let n = 0;
@@ -16952,17 +16964,19 @@ document.addEventListener('keydown', ev => { if(ev.key !== 'Enter' || !(ev.targe
   const 다 = [...(ev.target.closest('#sheetbox') || document.getElementById('main')).querySelectorAll('[data-ri]')], 다음 = 다[다.indexOf(ev.target) + 1]; if(다음){ 다음.focus(); 다음.select && 다음.select(); } else ev.target.blur(); });
 /* 칸을 손가락으로 누르면 안의 숫자를 통째로 고른다 — **누른 그 순간(click)에 바로**. 나중에(setTimeout) 고르면, 그 사이 친 글자가 골라져 다음 글자에 지워지거나(「80」→「0」) 이미 옆 칸으로 간 초점을 도로 끌고 온다(「80 · 12」→「2 · 1」) — 전체 점검이 두 번 잡음 */
 document.addEventListener('click', ev => { const el = ev.target; if(el && el.dataset && el.dataset.ri && el.select && document.activeElement === el){ try{ el.select(); }catch(e){} } });
-document.addEventListener('change', ev => { const el = ev.target; if(!el || !el.dataset || !el.dataset.cz) return; const 키 = el.dataset.cz, n = Number(String(el.value).replace(/[^0-9.]/g, ''));
-  if(!isFinite(n)) return;
+document.addEventListener('change', ev => { const el = ev.target; if(!el || !el.dataset || !el.dataset.cz) return; const 키 = el.dataset.cz, n = 유숫자(el.value);
+  if(!isFinite(n)){ if(키 !== 'goal') 유새로(); return; }
   if(키 === 'goal'){ const g = Math.max(5, Math.min(180, Math.round(n) || 유목표()));
     if($('#sheet').classList.contains('open')){ S.cgoal = g; drawSheet(); return; }
     const z = 지금종목(); if(z && z.cur.cs){ z.cur.cs.goal = g; try{ localStorage.setItem('gg_cgoal', String(g)); }catch(e){} save(); render(); } return; }
   const z = 지금종목(); if(!z || !z.cur.cs) return; const c = z.cur.cs, 종 = 유종(exOf(z.cur.ex));
-  if(키 === 'min') c.acc = Math.max(1, Math.round(n)) * 60;
-  else if(키 === 'dist'){ c.dist = Math.max(0, +n.toFixed(2)); if(종 === '속경') c.잡 = '거'; }
-  else if(키 === 'spd'){ c.spd = Math.max(0, +n.toFixed(1)); if(종 === '속경') c.잡 = '속'; }
+  if((키 === 'dist' && n > 유위.dist) || (키 === 'spd' && n > (종 === '속경' ? 유위.spd : 100)) || (키 === 'min' && n > 600)){ toast(키 === 'dist' ? '거리를 확인해 주세요' : 키 === 'min' ? '운동 시간을 확인해 주세요' : 종 === '강도' ? '강도를 확인해 주세요' : '속도를 확인해 주세요'); 유새로(); return; }
+  if(키 === 'min'){ if(n > 0) c.acc = Math.max(1, Math.round(n)) * 60; }
+  else if(키 === 'dist') 유넣기(c, 종, 'dist', +n.toFixed(2));
+  else if(키 === 'spd') 유넣기(c, 종, 'spd', +n.toFixed(1));
   else if(키 === 'inc') c.inc = Math.max(0, Math.min(경사최대(z.cur.ex) || 50, Math.round(n)));
-  save(); render(); });
+  save(); 유새로(); });
+document.addEventListener('click', ev => { const el = ev.target; if(el && el.dataset && el.dataset.cz && el.select && document.activeElement === el){ try{ el.select(); }catch(e){} } });      /* 누르면 앞 숫자를 통째로 골라 새로 침(전엔 0.01 뒤에 붙어 5.000.01) */
 document.addEventListener('input', ev=>{
   const k = ev.target.getAttribute && ev.target.getAttribute('data-k');
   if(k === 'setkg' || k === 'setreps' || k === 'setspd'){   /* 세트 값 직접 적기 */
@@ -18643,15 +18657,16 @@ document.addEventListener('click', async ev=>{
     case 'cz': { const z = 지금종목(); if(!z) return; const cur = z.cur, e = exOf(cur.ex), c = 유처음(cur, e, w.mid), 종 = 유종(e), 뭐 = rest[0];
       if(뭐==='go'){ c.ph = 'go'; c.on = Date.now(); c.acc = 0; c.hit = false; }
       else if(뭐==='pause'){ if(c.on){ c.acc = 유초(c); c.on = null; } else c.on = Date.now(); }
-      else if(뭐==='stop'){ c.acc = 유초(c); c.on = null; c.ph = 'in'; if(종==='속경') c.잡 = '속'; }
+      else if(뭐==='stop'){ c.acc = 유초(c); c.on = null; c.ph = 'in'; if(종==='속경'){ c.잡 = '속'; c.직 = {}; } S.g138본 = ''; }
       else if(뭐==='resume'){ c.ph = 'go'; c.on = Date.now(); }
       else if(뭐==='feel') c.feel = rest[1];
       else if(뭐==='d'){ const 키 = rest[1], dv = Number(rest[2]);
-        if(키==='dist'){ if(종==='속경' && c.잡!=='거'){ c.dist = 유거리(c); c.잡 = '거'; } c.dist = Math.max(0, +(c.dist + dv).toFixed(2)); }
-        else if(키==='spd'){ if(종==='속경' && c.잡!=='속'){ c.spd = 유속도(c); c.잡 = '속'; } c.spd = Math.max(0, +(c.spd + dv).toFixed(1)); }
-        else if(키==='inc') c.inc = Math.max(0, Math.min(경사최대(cur.ex) || 50, c.inc + dv)); }
+        if(키==='dist') 유넣기(c, 종, 'dist', Math.max(0, Math.min(유위.dist, +((종==='속경' ? 유거리(c) : c.dist) + dv).toFixed(2))));
+        else if(키==='spd') 유넣기(c, 종, 'spd', Math.max(0, Math.min(종==='속경' ? 유위.spd : 100, +((종==='속경' ? 유속도(c) : c.spd) + dv).toFixed(1))));
+        else if(키==='inc') c.inc = Math.max(0, Math.min(경사최대(cur.ex) || 50, c.inc + dv));
+        save(); 유새로(); return; }
       else if(뭐==='save'){ if(c.acc < 1){ toast('운동 시간이 없어요'); return; }
-        const 거 = 종==='강도' ? null : 유거리(c), 속 = 종==='야외' ? +(c.acc ? c.dist / (c.acc/3600) : 0).toFixed(2) : 종==='속경' ? 유속도(c) : c.spd;
+        const 거 = 종==='강도' ? null : 유거리(c), 야 = +(c.dist / (유셈초(c) / 3600)).toFixed(2), 속 = 종==='야외' ? (야 <= 60 ? 야 : undefined) : 종==='속경' ? 유속도(c) : c.spd;
         cur.sets = [{ kg: 종==='속경' ? c.inc : 0, reps: Math.max(1, Math.round(c.acc/60)), spd: 속, dist: 거 == null ? undefined : 거, feel: c.feel, src:'직접', done:true }];
         cur.locked = true; cur.sec = c.acc; S.fold = false; S.wsel = null;
         const 끝난 = w.cur, nxt = w.items.findIndex(it => !it.locked); svItem(끝난);
@@ -19217,7 +19232,7 @@ async function finish(){
     render(); return; }
   const rec={ id:w.id, mid:w.mid, date:w.기록날||w.date||TODAY, kind:w.kind, rid:w.rid, title:w.title, dur, done:true,
     items: w.items.filter(it=>it.sets.some(s=>s.done)).map(it=>({ _id:it._id, ex:it.ex, va:it.va, locked:true, memo: it.memo || '',
-      sec:Math.round(it.sec), sets: it.sets.filter(s=>s.done).map(s=>({kg:s.kg, reps:s.reps, spd:s.spd})) })) };
+      sec:Math.round(it.sec), sets: it.sets.filter(s=>s.done).map(s=>({kg:s.kg, reps:s.reps, spd:s.spd, dist:s.dist, feel:s.feel, hr:s.hr, src:s.src, done:true})) })) };
   const i0=D.workouts.findIndex(x=>x.id===w.id);
   if(i0>=0) D.workouts[i0]=rec; else D.workouts.unshift(rec);
   /* 개인운동을 한 번 기록하면 그 회원의 추천은 다 쓴 것으로 본다 */
@@ -20702,7 +20717,7 @@ document.addEventListener('click', e => { const d = document.querySelector('deta
    (꾸밈은 밝은톤_덧칠.css 13:19 절) */
 function g30채우기(){ const dn = document.querySelector('.czbox.g9 .g9dn'); if(!dn || dn.dataset.g30) return; dn.dataset.g30 = '1';      /* 13:23 대표 「데이터 담지 말고 디자인」 — 더 넣지 않고 꾸밈만 : 가운데 정렬 · 숫자를 감싸는 고리(그려지는 모션) */
   const big = dn.querySelector('.g9big'); if(!big) return;
-  const 고리 = document.createElement('div'); 고리.className = 'g30ring';
+  const 고리 = document.createElement('div'); 고리.className = 'g30ring'; { const w = live() || {}, 나 = w.id + ':' + w.cur; if(S.g138본 === 나) 고리.classList.add('still'); S.g138본 = 나; }
   고리.innerHTML = '<svg viewBox="0 0 120 120"><circle class="tk" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg>';
   big.parentNode.insertBefore(고리, big); 고리.appendChild(big);
   const 차트 = document.querySelector('.czbox.g9 .g9ch'); if(차트) dn.appendChild(차트); }      /* 원래 있던 「최근 n번」(기록 2번부터) = 결과 카드 안으로 */
@@ -20732,7 +20747,7 @@ window.addEventListener('click', e => { const b = e.target.closest && e.target.c
   if(g30입력창()){ S.g30입력 = true; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 document.addEventListener('toggle', e => { const d = e.target; if(d.classList && d.classList.contains('g9det') && !d.open){ S.g30입력 = false; d.classList.remove('g30sheet'); } }, true);
 new MutationObserver(() => { if(document.querySelector('.czbox.g9 .g9dn:not([data-g30])')) g30채우기();
-  if(S.g30입력){ const d = document.querySelector('.czbox.g9 .g9det:not(.g30sheet)'); if(d) g30입력창(); } }).observe(document.documentElement, { childList:true, subtree:true });
+  if(S.g30입력){ const d = document.querySelector('.czbox.g9 .g9det:not(.g30sheet)'); if(d && document.querySelector('.czbox.g9 .g30ring.still')) d.classList.add('still'); if(d) g30입력창(); } }).observe(document.documentElement, { childList:true, subtree:true });
 </script>
 <script>
 /* ㊺ 11/24 15:53 대표 「통으로 조작해 볼 수 있게 · 커뮤니티 아직 예전 버전 · 운동 파트너 없애 · 뒤로가기해도 기록 중에 페이지 이동할 건지 안내 · 말투(오늘 한 운동 · 운동 이어서 하기)」
@@ -21783,7 +21798,7 @@ function g85창(d){ const ws = workoutsOf(S.mid).filter(w => w.date === d && 세
   openSheet(() => `<div class="h2">${esc(dateTxt(d))} (${요})${ws.length > 1 ? ` <small>운동 ${ws.length}</small>` : ''}</div>
     <div class="tmrs g77sh g82sh g85sh">${ws.map(w => { const c = 지난기록한장(w, { start:true }); return 수 && w !== 수 && g75나머지인가(w, 수) ? c.replace(/(<span class="g76k[^"]*">[^<]*<\/span>)/, '$1<span class="g75tag">수업 후 나머지</span>') : c; }).join('')}</div>
 `); }
-window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-act^="g85d:"]'); if(t && !t.closest('#sheetbox')){ e.preventDefault(); e.stopImmediatePropagation(); g85창(t.getAttribute('data-act').slice(5)); return; }
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-act^="g85d:"]'); if(t && !t.closest('#sheetbox')){ e.preventDefault(); e.stopImmediatePropagation(); S.g86from = ''; g85창(t.getAttribute('data-act').slice(5)); return; }
   const b = e.target.closest && e.target.closest('#sheetbox .g85sh [data-act^="myfix:"], #sheetbox .g85sh [data-act^="rpt:"]'); if(b){ S.g85re = S.g85열; S.g82re = null; } }, true);
 const g85옛pop = popScreen;
 popScreen = function(){ const r = g85옛pop.apply(this, arguments); if(S.g85re){ const d = S.g85re; S.g85re = null; S.g82re = null; if(S.screen === 'records') setTimeout(() => g85창(d), 60); } return r; };
@@ -21819,7 +21834,7 @@ g85창 = function(d){ const ws = g86날(d); if(!ws.length) return; S.g85열 = d;
      → 시작 단추 = 창 아래 고정(주 단추 52 + 광택) · 「‹ 뒤로」 = 제목 줄 오른쪽 위(g120 · 11/27 21:28 규칙) · 「기록 삭제」 = 날짜 옆 작은 글(뒤로와 떨어뜨림 · 확인 창은 그대로) */
   c = c.replace(/<button class="btn main sm tlgo" data-act="again:[^"]*">[^<]*<\/button>/, '');
   const 삭제 = S.who !== 'tr' && w.kind !== '수업' && w.date >= 날뒤(TODAY, -7) ? `<button class="g107del" data-act="g107del:${w.id}">기록 삭제</button>` : '';      /* 11/27 대표 — 회원 본인 개인운동만 · 7일 안 */
-  const 뒤로 = S.g86from === 'myrecs' ? '<button class="g120top" data-act="myrecs">‹ 뒤로</button>' : '';      /* 기록 탭에서 바로 연 첫 창엔 뒤로 없음(입구 = 출구) */
+  const 뒤로 = S.g86from === 'g137' ? '<button class="g120top" data-act="g137o">‹ 뒤로</button>' : S.g86from === 'myrecs' ? '<button class="g120top" data-act="myrecs">‹ 뒤로</button>' : '';      /* 기록 탭에서 바로 연 첫 창엔 뒤로 없음(입구 = 출구) */
   openSheet(() => `<div class="h2 g120hd g131hd"><span class="g131t">${esc(dateTxt(d))} (${요})${ws.length > 1 ? ` <small>운동 ${ws.length}</small>` : ''}${삭제}</span>${뒤로}</div>
     ${ws.length > 1 ? `<div class="g86seg">${ws.map((x, k) => `<button class="${k === i ? 'on ' : ''}${이0[k] === 'PT 수업' ? 'su' : 'pe'}" data-act="g86t:${d}:${k}">${이[k]} · ${g86종(x).length}종목</button>`).join('')}</div>` : ''}
     <div class="tmrs g77sh g82sh g85sh">${c}</div>
@@ -22105,7 +22120,7 @@ new MutationObserver(() => { const r = document.querySelector('#sheetbox .g96row
     openSheet(() => { const cms = cmOf(wmid, it.ex, it.va).slice().sort((a, b) => String(b.ts || '') < String(a.ts || '') ? -1 : 1);
       return `<div class="h2 g99h">트레이너 피드백<small>${esc(e.n || exName(it.ex, it.va))}</small></div>
         ${cms.length ? `<div class="g99fl">${cms.map((c, n) => { const 열 = S.g99열 && cms.some(x => x.id === S.g99열) ? S.g99열 === c.id : n === 0, m = 자료of(c);
-          if(!열) return `<button class="g99fc" data-act="g99fx:${esc(String(c.id))}"><b>${날(c.ts)}</b><span>${esc(String(c.tx || '사진 · 영상').slice(0, 40))}</span>${m.length ? `<i>${m.some(x => x.kind === 'video') ? '▶' : '📷'}</i>` : ''}<em>›</em></button>`;
+          if(!열) return `<button class="g99fc g136f${c.read ? '' : ' new'}" data-act="g99fx:${esc(String(c.id))}">${m.length ? `<u class="${m[0].kind === 'video' ? 'v' : ''}" style="background-image:url('${esc(phURL(썸(m[0])))}')"></u>` : ''}<span class="t"><b>${날(c.ts)}</b><small>${esc(String(c.tx || (m.some(x => x.kind === 'video') ? '영상' : '사진')).slice(0, 40))}</small></span><em>보기<i></i></em></button>`;
           return `<div class="g99fi"><div class="g99fd"><b>${날(c.ts)}</b>${c.tr ? ' · ' + esc(c.tr) + ' 트레이너' : ''}</div>${c.tx ? `<p>${esc(c.tx)}</p>` : ''}${m.length ? `<div class="g99md">${넘겨보기(m, '').replace(/<video src="([^"]+)"/g, (a, u) => /fb_lpd\.mp4/.test(u) ? `<video poster="${u.replace(/\.mp4$/, '.jpg')}" src="${u}"` : /#t=/.test(u) ? a : `<video src="${u}#t=0.1"`)}</div>` : ''}</div>`; }).join('')}</div>`
           : '<div class="g99card g99empty">아직 받은 피드백이 없어요</div>'}
         ${요청켬(S.mid) ? `<button class="btn main g99ask" data-act="g99req:${i}">피드백 요청하기</button>` : ''}
@@ -22447,14 +22462,14 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
   document.addEventListener('click', e => { const el = document.getElementById('kpad'); if(!el || !el.contains(e.target) || !편판) return;
     const d = e.target.closest('[data-g119d]'), g = e.target.closest('[data-g119]'); if(!d && !g) return; e.preventDefault(); e.stopImmediatePropagation();
     const x = 고침창.its[편판.i].sets[0];
-    if(d){ const [f, n] = d.dataset.g119d.split(':'); x[f] = Math.max(0, Math.round(((+x[f] || 0) + +n) * 10) / 10); 편판그리기(); return; }
+    if(d){ const [f, n] = d.dataset.g119d.split(':'); const 밑 = f === 'dist' && !x.dist && x.reps && x.spd ? Math.round(x.reps / 60 * x.spd * 100) / 100 : +x[f] || 0; x[f] = Math.max(0, Math.round((밑 + +n) * 100) / 100); 편판그리기(); return; }
     if(g.dataset.g119 === 'cancel' && 유원래) 고침창.its[편판.i].sets[0] = 유원래;
     편판 = null; 유원래 = null; 편다시(); }, true);
   document.addEventListener('focusin', e => { if(e.target.classList && e.target.classList.contains('vin') && e.target.closest('#kpad')){ e.target.dataset.new = '1'; e.target.select(); } });
   document.addEventListener('pointerdown', e => { if(e.target.classList && e.target.classList.contains('vin') && e.target.closest('#kpad')) e.target.dataset.new = '1'; });
   document.addEventListener('beforeinput', e => { const t = e.target; if(t.classList && t.classList.contains('vin') && t.closest('#kpad') && t.dataset.new === '1'){ delete t.dataset.new; if(/^insert/.test(e.inputType)) t.value = ''; } });
   document.addEventListener('input', e => { const t = e.target; if(!(t.classList && t.classList.contains('vin') && t.closest('#kpad')) || !편판) return;
-    t.value = t.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 6); const x = 고침창.its[편판.i].sets[0]; x[t.dataset.f] = t.value === '' ? null : +t.value;
+    t.value = t.value.replace(/,/g, '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 6); const x = 고침창.its[편판.i].sets[0]; x[t.dataset.f] = t.value === '' ? null : +t.value;
     const d = document.querySelector('#kpad .vin[data-f="dist"]'); if(d && !x.dist && document.activeElement !== d){ d.value = x.reps && x.spd ? Math.round(x.reps / 60 * x.spd * 100) / 100 : ''; } });
 
   /* ── 칸 이동 ── 화면 방향키 = 키보드 방향키 (같은 함수) · 세트가 없는 빈 칸은 건너뜀
@@ -22712,6 +22727,8 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
   const 기간 = [['1개월', 1], ['2개월', 2], ['3개월', 3], ['6개월', 6]];
   const 물음 = {
     goal:  ['목적이 무엇인가요?', '목적', ['체중 감량', '근육 늘리기', '지금 유지']],
+    me:    ['몸 정보를 알려 주세요', '몸 정보'],
+    w:     ['지금 몸무게는요?', '지금 몸무게'],
     tw:    ['목표 몸무게는요?', '목표 몸무게'],
     until: ['언제부터 언제까지 할까요?', '기간', 기간.map(x => x[0])],
     act:   ['평소 활동량은요?', '평소 활동량', 활동],
@@ -22722,9 +22739,18 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
   const 대상 = () => 트 || S.mid;
   let 답 = {}, 달력 = '', 달력칸 = 'until', 걸음 = 'goal', 고침 = false, 재 = false, 직접 = false, 직접값 = '', 칸값 = '', 시작 = 'goal', 온곳 = 'goal', 부모 = false, 통과 = false, 넘기는중 = 0;
   window.__g124답 = null;
-  const 인바디 = mid => { if(인바디없는척) return null; const l = ((typeof D !== 'undefined' && D.blog) || {})[mid] || []; return l.length ? l[l.length - 1] : null; };
+  const 잰 = mid => { if(인바디없는척) return null; const l = ((typeof D !== 'undefined' && D.blog) || {})[mid] || []; return l.length ? l[l.length - 1] : null; };
+  /* 11/30 10:46 대표 「인바디가 없거나 체중을 직접 수정할 수도 있게」 — 직접 입력한 몸무게가 먼저 · 체지방률은 마지막 인바디 것 */
+  const 인바디 = mid => { const z = 잰(mid), w = mid === 대상() ? +답.w || 0 : 0; return !w ? (z && +z.w ? z : null) : z && +z.w === w ? z : { w, fp:z && +z.fp ? z.fp : '', date:TODAY, 직접:true }; };
+  /* 계산에 꼭 필요한 것 — 성별(늘) · 태어난 해와 키(체지방률을 모를 때) · 상담지 → 운동계획 → 설문 답. 없으면 설문에서 한 번만 묻는다(짐작한 값으로 계산하지 않음) */
+  const 있는정보 = mid => { const ik = ((typeof D !== 'undefined' && D.intake) || {})[mid] || {}, c = (GOALS[mid] || {}).calc || {}, 없는척 = 샘플판 && /[?&]noinfo=1/.test(location.search); return 없는척 ? { sex:'', birth:'', height:'' } : { sex:ik.sex || c.sex || '', birth:ik.birth || c.birth || '', height:String(ik.height || c.height || '') }; };
+  const 정보 = mid => { const a = 있는정보(mid), b = mid === 대상() ? 답 : {}; return { sex:a.sex || b.sex || '', birth:a.birth || (해됨(b.birth) ? b.birth + '-01-01' : ''), height:a.height || (키됨(b.height) ? String(b.height) : '') }; };
+  const 해됨 = v => /^\d{4}$/.test(v || '') && +v >= 1930 && +v <= +TODAY.slice(0, 4) - 10, 키됨 = v => +v >= 120 && +v <= 220;
+  const 빈것 = mid => { const a = 있는정보(mid), z = 잰(mid), 지 = z && +z.fp > 0 && +z.fp < 60; return (a.sex ? [] : ['sex']).concat(지 || a.birth ? [] : ['birth'], 지 || a.height ? [] : ['height']); };
+  window.g136빈것 = 빈것; window.g136정보 = 있는정보;
+  let 몸칸 = '', 온몸 = '', 앞몸 = '', 새숫자 = false;
   const 목표필요 = () => 답.goal !== '지금 유지';      /* 아직 안 골랐으면 있는 것으로 셈(진행 숫자) */
-  const 차례 = () => ['goal'].concat(목표필요() ? ['tw', 'until'] : []).concat(직접 ? ['act'] : ['act', 'days', 'meals']);
+  const 차례 = () => ['goal'].concat(빈것(대상()).length ? ['me'] : [], !잰(대상()) || 답.w ? ['w'] : [], 목표필요() ? ['tw', 'until'] : []).concat(직접 ? ['act'] : ['act', 'days', 'meals']);
   /* 목표 몸무게 — 30~200 · 감량이면 지금보다 낮게 · 근육 늘리기면 지금보다 높게 (인바디가 있을 때) */
   const 몸틀림 = () => { const v = +답.tw, z = 인바디(대상()); if(!v) return '숫자를 눌러 입력해 주세요'; if(v < 30 || v > 200) return '30kg부터 200kg까지 입력할 수 있어요';
     if(z && z.w && 답.goal === '체중 감량' && v >= z.w) return `지금(${z.w}kg)보다 낮게 입력해 주세요`; if(z && z.w && 답.goal === '근육 늘리기' && v <= z.w) return `지금(${z.w}kg)보다 높게 입력해 주세요`; return ''; };
@@ -22736,20 +22762,30 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
   const 목표날 = u => { const z = 기간.find(x => x[0] === u); return z ? 달더하기(z[1], 시작일()) : /^\d{4}-\d{2}-\d{2}$/.test(u || '') ? u : ''; };
   const 날말 = s => { const [y, m, d] = String(s).split('-').map(Number); return (String(y) === TODAY.slice(0, 4) ? '' : y + '년 ') + m + '월 ' + d + '일'; };
   const 날됨 = u => { const s = 목표날(u); return !!s && 날범위('until', s); };
-  const 됨 = k => k === 'tw' ? !몸틀림() : k === 'until' ? 날됨(답.until) : (물음[k][2] || []).includes(답[k]);
+  const 무게됨 = v => +v >= 30 && +v <= 200;
+  const 됨 = k => k === 'me' ? 빈것(대상()).every(x => x === 'sex' ? ['여', '남'].includes(답.sex) : x === 'birth' ? 해됨(답.birth) : 키됨(답.height)) : k === 'w' ? 무게됨(답.w) : k === 'tw' ? !몸틀림() : k === 'until' ? 날됨(답.until) : (물음[k][2] || []).includes(답[k]);
   const 다 = () => 차례().every(됨);
   const 다음키 = () => 차례().find(k => !됨(k)) || 'sum';
-  const 값말 = k => k === 'act' ? 활말(답.act)[0] : k === 'tw' ? 답.tw + 'kg' : k === 'days' ? '1주일에 ' + 답.days : k === 'until' ? 날말(시작일()) + ' ~ ' + 날말(목표날(답.until)) : 답[k];
+  const 값말 = k => k === 'me' ? [답.sex ? (답.sex === '남' ? '남성' : '여성') : '', 답.birth ? 답.birth + '년' : '', 답.height ? 답.height + 'cm' : ''].filter(Boolean).join(' · ') : k === 'w' ? +답.w + 'kg' : k === 'act' ? 활말(답.act)[0] : k === 'tw' ? 답.tw + 'kg' : k === 'days' ? '1주일에 ' + 답.days : k === 'until' ? 날말(시작일()) + ' ~ ' + 날말(목표날(답.until)) : 답[k];
   const 누르기 = a => { const t = document.createElement('button'); t.setAttribute('data-act', a); t.style.display = 'none'; document.body.appendChild(t); t.click(); t.remove(); };
   const 날 = s => String(s || '').slice(2).replace(/-/g, '.').replace(/^(\d\d)\./, '');
   const 설문 = mid => { try{ return JSON.parse(localStorage.getItem('g124:' + mid) || 'null'); }catch(e){ return null; } };
   const 인바디줄 = () => { const z = 인바디(대상());
-    return z ? `<div class="g124ib has"><span class="d"><b>인바디</b><small>${날말(String(z.date).slice(0, 10))} 측정</small></span><span class="v"><small>몸무게</small><b>${esc(String(z.w))}<em>kg</em></b></span>${+z.fp ? `<span class="v"><small>체지방</small><b>${esc(String(z.fp))}<em>%</em></b></span>` : ''}</div>`
-             : `<div class="g124ib no"><b>인바디 기록이 없어요</b><span>센터에서 측정하면 칼로리를 정해 드려요</span></div>`; };
+    return z ? `<div class="g124ib has" data-act="g124:w" role="button"><span class="d"><b>${z.직접 ? '직접 입력' : '인바디'}</b><small>${z.직접 ? '지금 몸무게' : 날말(String(z.date).slice(0, 10)) + ' 측정'}</small></span><span class="v"><small>몸무게</small><b>${esc(String(z.w))}<em>kg</em></b></span>${+z.fp ? `<span class="v"><small>체지방</small><b>${esc(String(z.fp))}<em>%</em></b></span>` : ''}<button type="button" class="g136w" data-act="g124:w">수정</button></div>` : ''; };
+  /* 지금 몸무게 — 목표 몸무게와 같은 숫자판 · 인바디가 있으면 그 값이 채워져 있고 누르면 새로 입력 */
+  const 지금무게 = () => { const 되 = 무게됨(답.w), z = 잰(대상()); return `<div class="g124w one"><div class="on"><small>지금</small><b class="${답.w ? '' : 'no'}">${답.w ? esc(답.w) : '–'}<em>kg</em></b></div></div>
+    <p class="g124wt">${답.w && !되 ? '<b>30kg부터 200kg까지 입력할 수 있어요</b>' : z ? `${날말(String(z.date).slice(0, 10))} 인바디 ${esc(String(z.w))}kg` : '지금 몸무게를 눌러 입력해 주세요'}</p>
+    ${숫자판(true)}<button class="btn main g124go${되 ? '' : ' off'}" data-act="g124:next">다음</button>`; };
+  const 몸정보 = () => { const 빈 = 빈것(대상()), 숫 = 빈.filter(x => x !== 'sex'); if(숫.length && !숫.includes(몸칸)) 몸칸 = 숫[0];
+    const 칸 = (k, 이름, 단) => `<button type="button" class="${몸칸 === k ? 'on' : ''}" data-act="g124:in:${k}"><small>${이름}</small><b class="${답[k] ? '' : 'no'}">${답[k] ? esc(답[k]) + 단 : k === 'birth' ? '예) 1990' : '예) 165'}</b></button>`;
+    const 틀 = 답.birth && String(답.birth).length === 4 && !해됨(답.birth) ? '태어난 해를 확인해 주세요' : 답.height && String(답.height).length === 3 && !키됨(답.height) ? '키를 확인해 주세요' : '';
+    return `${빈.includes('sex') ? `<div class="g124o c2 g136s">${[['여', '여성'], ['남', '남성']].map(([v, t]) => `<button type="button" class="${답.sex === v ? 'on' : ''}" data-act="g124:sex:${v}"><b>${t}</b></button>`).join('')}</div>` : ''}
+      ${숫.length ? `<div class="g124w g124dt g136d${숫.length === 1 ? ' one' : ''}">${숫.includes('birth') ? 칸('birth', '태어난 해', '년') : ''}${숫.length === 2 ? '<i></i>' : ''}${숫.includes('height') ? 칸('height', '키', 'cm') : ''}</div><p class="g124wt">${틀 ? `<b>${틀}</b>` : '칸을 누르고 숫자를 입력해 주세요'}</p>${숫자판(false)}` : ''}
+      <button class="btn main g124go${됨('me') ? '' : ' off'}" data-act="g124:next">다음</button>`; };
   const 고름 = (k, 꼴) => `<div class="g124o ${꼴}">${물음[k][2].map(v => { const [t, s] = k === 'act' ? 활말(v) : [v, '']; return `<button type="button" class="${답[k] === v ? 'on' : ''}" data-act="${k === 'act' ? 'g124a' : 'g124:' + k}:${esc(v)}"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</button>`; }).join('')}</div>`;
   const 숫자판 = 점 => `<div class="g124n">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(n => n === '.' && !점 ? '<span></span>' : `<button type="button" class="${/[.⌫]/.test(n) ? 'fn' : ''}" data-act="g124n:${n}"${n === '⌫' ? ' aria-label="삭제"' : ''}>${n}</button>`).join('')}</div>`;
   const 몸무게 = () => { const z = 인바디(대상()), 틀 = 몸틀림(), 차 = z && !틀 ? Math.round((+답.tw - z.w) * 10) / 10 : 0;
-    return `<div class="g124w"><div><small>현재</small><b class="${z ? '' : 'no'}">${z ? `${esc(String(z.w))}<em>kg</em>` : '측정 전'}</b></div><i aria-hidden="true">→</i><div class="on"><small>목표</small><b class="${답.tw ? '' : 'no'}">${답.tw ? esc(답.tw) : '–'}<em>kg</em></b></div></div>
+    return `<div class="g124w g136t"><button type="button" data-act="g124:w"><small>현재 · 수정</small><b>${z ? `${esc(String(z.w))}<em>kg</em>` : '–'}</b></button><i aria-hidden="true">→</i><div class="on"><small>목표</small><b class="${답.tw ? '' : 'no'}">${답.tw ? esc(답.tw) : '–'}<em>kg</em></b></div></div>
     <p class="g124wt">${답.tw && 틀 ? `<b>${esc(틀)}</b>` : 차 ? `${Math.abs(차)}kg ${차 < 0 ? '줄이기' : '늘리기'}` : '목표 몸무게를 눌러 입력해 주세요'}</p>
     ${숫자판(true)}<button class="btn main g124go${틀 ? ' off' : ''}" data-act="g124:next">다음</button>`; };
   const 달력판 = () => { const [y, m] = 달력.split('-').map(Number), 첫 = new Date(y, m - 1, 1).getDay(), 끝 = new Date(y, m, 0).getDate(), 시 = 달력칸 === 'from', 한계 = 달더하기(시 ? 12 : 24), 밑날 = 시 ? 달더하기(-12) : 늦은(), 고른 = 시 ? 시작일() : 목표날(답.until), 옮 = n => { const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + 두(d.getMonth() + 1); };
@@ -22759,16 +22795,17 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
   const 언제 = () => { if(달력) return 달력판(); const 끝 = 날됨(답.until) ? 목표날(답.until) : '';
     const 칸 = (k, 이름, v) => `<button type="button" data-act="g124:cal:${k}"><small>${이름}${v === TODAY ? ' · 오늘' : v && v.slice(0, 4) !== TODAY.slice(0, 4) ? ' · ' + v.slice(0, 4) + '년' : ''}</small><b class="${v ? '' : 'no'}">${v ? +v.slice(5, 7) + '월 ' + +v.slice(8) + '일' : '날짜 선택'}</b></button>`;
     return `<div class="g124w g124dt">${칸('from', '시작', 시작일())}<i aria-hidden="true">→</i>${칸('until', '종료', 끝)}</div>${고름('until', 'c2')}<button class="btn main g124go${끝 ? '' : ' off'}" data-act="g124:next">다음</button>`; };
-  const 확인 = () => `${인바디줄()}<div class="g124s">${차례().map(k => `<button type="button" data-act="g124e:${k}"><span>${물음[k][1]}</span><b>${esc(값말(k))}</b><i>›</i></button>`).join('')}</div>
-    <button class="btn main g124go" data-act="${트 ? 'g124:make' : 'g124:send'}">${트 ? '식단 만들기' : 재 ? '다시 요청하기' : '요청 보내기'}</button>`;
+  const 확인 = () => `${인바디줄()}<div class="g124s">${차례().filter(k => k !== 'w').map(k => `<button type="button" data-act="g124e:${k}"><span>${물음[k][1]}</span><b>${esc(값말(k))}</b><i>›</i></button>`).join('')}</div>
+    <button class="btn main g124go" data-act="${트 ? 'g124:make' : 'g124:send'}">${트 ? '식단 만들기' : '트레이너에게 보내기'}</button>`;
   /* 정해진 칼로리 — 데스크 계산기(_칼로리계산기_원본.html 의 계산())와 같은 식 */
-  window.g124셈 = (mid, q) => { const z = 인바디(mid), ik = ((typeof D !== 'undefined' && D.intake) || {})[mid] || {}; if(!z || !z.w) return null;
+  window.g124셈 = (mid, q) => { const z = 인바디(mid), ik = 정보(mid); if(!z || !z.w) return null;
     const 유지 = q.goal === '지금 유지', 날수 = 유지 || !q.date ? 0 : Math.max(0, 날차(q.from && q.from > TODAY ? q.from : TODAY, q.date)), r = calcOf({ now:{ w:z.w, fp:z.fp }, to:{ w:유지 ? z.w : q.tw, date:날수 ? addDays(TODAY, 날수) : '' }, calc:{ act:q.act, height:ik.height, birth:ik.birth, sex:ik.sex } }); if(!(r.bmr > 0)) return null;
     const 총 = r.bmr + Math.round(r.bmr * (ACT[q.act] != null ? ACT[q.act] : .375)), 열 = n => Math.round(n / 10) * 10;
     const 늘 = q.goal === '근육 늘리기' && 날수 ? Math.round((q.tw - z.w) * 7700 / 날수) : 0, kcal = 유지 ? 열(총) : q.goal === '근육 늘리기' ? 열(총 + 늘) : r.kcal;
     const 줄일 = q.goal === '체중 감량' && 날수 ? Math.round((z.w - q.tw) * 7700 / 날수) : 0, 바닥 = ik.sex === '남' ? 1500 : 1200;
     return { kcal, 총, bmr:r.bmr, how:r.how, 날수, 바닥, 줄일, 무리: kcal < r.bmr || kcal <= 1200 || 줄일 > 총 - 바닥 || kcal > 총 * 1.25, z, ik }; };
-  const 지금답 = () => { const 목 = 목표필요(); return { goal:답.goal, act:답.act, tw:목 ? +답.tw : null, from:목 ? 시작일() : '', date:목 ? 목표날(답.until) : '' }; };
+  const 지금답 = () => { const 목 = 목표필요(); return Object.assign({ goal:답.goal, act:답.act, tw:목 ? +답.tw : null, from:목 ? 시작일() : '', date:목 ? 목표날(답.until) : '' }, 더한것()); };
+  const 더한것 = () => { const a = 있는정보(대상()), o = {}; if(무게됨(답.w)) o.w = +답.w; if(!a.sex && 답.sex) o.sex = 답.sex; if(!a.birth && 해됨(답.birth)) o.birth = 답.birth + '-01-01'; if(!a.height && 키됨(답.height)) o.height = String(답.height); return o; };
   const 자동셈 = () => 인바디(대상()) && 다() ? window.g124셈(대상(), 지금답()) : null;
   /* (?) 어떻게 계산했나요 — 본인 숫자로 */
   const 근거 = (r, q) => ({ kcal:r.kcal, bmr:r.bmr, all:r.총, how:r.how, goal:q.goal, w:+r.z.w, tw:q.tw || 0, days:r.날수, act:q.act, min:q.goal === '체중 감량' && r.줄일 > r.총 - r.바닥 ? r.바닥 : 0 });
@@ -22800,17 +22837,17 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     return `<div class="g124k"><small>하루에 이만큼 드세요${r ? 물('g124:why') : ''}</small><b>${kc ? kc.toLocaleString() : '–'}<em>kcal</em></b>${무리한(kc, r) ? '<p>무리한 목표예요 · 트레이너와 상의해 주세요</p>' : ''}
       <div><button type="button" data-act="g124:kc">칼로리 직접 설정 ›</button>${직접값 && r && r.kcal !== kc ? `<button type="button" data-act="g124:auto">자동 계산 ${r.kcal.toLocaleString()}kcal로 ›</button>` : ''}</div></div>
     ${답있 ? `<div class="g124s">${차례().map(k => `<button type="button" data-act="g124e:${k}"><span>${물음[k][1]}</span><b>${esc(값말(k))}</b><i>›</i></button>`).join('')}</div>`
-      : 인바디(대상()) ? '<button type="button" class="g124pick" data-act="g124:calc"><b>자동으로 계산하기</b><i>›</i></button>' : 인바디줄()}
+      : '<button type="button" class="g124pick" data-act="g124:calc"><b>자동으로 계산하기</b><i>›</i></button>'}
     <button class="btn main g124go${kc ? '' : ' off'}" data-act="g124:save">이대로 정하기</button>`; };
   /* 칼로리 직접 입력 — 목표 몸무게와 같은 꼴 (자동 계산 → 직접 입력) · 같은 숫자판 */
-  const 칼로리 = () => { const r = 자동셈(), 틀 = 칼틀림(); return `${인바디(대상()) ? '' : 인바디줄()}<div class="g124w${r ? '' : ' one'}">${r ? `<div><small>자동 계산</small><b>${r.kcal.toLocaleString()}<em>kcal</em></b></div><i aria-hidden="true">→</i>` : ''}<div class="on"><small>직접 설정</small><b class="${칸값 ? '' : 'no'}">${칸값 ? (+칸값).toLocaleString() : '–'}<em>kcal</em></b></div></div>
+  const 칼로리 = () => { const r = 자동셈(), 틀 = 칼틀림(); return `<div class="g124w${r ? '' : ' one'}">${r ? `<div><small>자동 계산</small><b>${r.kcal.toLocaleString()}<em>kcal</em></b></div><i aria-hidden="true">→</i>` : ''}<div class="on"><small>직접 설정</small><b class="${칸값 ? '' : 'no'}">${칸값 ? (+칸값).toLocaleString() : '–'}<em>kcal</em></b></div></div>
     <p class="g124wt">${틀 ? `<b>${틀}</b>` : '하루에 먹을 칼로리를 눌러 입력해 주세요'}</p>
     ${숫자판(false)}<button class="btn main g124go${칸값 && !틀 ? '' : ' off'}" data-act="g124:next">다음</button>`; };
-  const 창 = () => { const 끝 = 걸음 === 'sum', 줄 = 차례(), n = 줄.indexOf(걸음) + 1, 칼 = 걸음 === 'kc', 왜 = 걸음 === 'why', 첫 = !끝 && n === 1 && !고침, 뒤 = 부모 || (걸음 !== 시작 && (고침 || 끝 || !첫)), 달 = 걸음 === 'until' && 달력;
-    const 제목 = 왜 ? '칼로리 Q&amp;A'  : 칼 ? '칼로리를 입력해 주세요' : 끝 ? (직접 ? '하루 칼로리예요' : 트 ? '이대로 만들까요?' : '이대로 요청할까요?') : 달 ? (달력칸 === 'from' ? '시작하는 날을 선택해 주세요' : '끝나는 날을 선택해 주세요') : 물음[걸음][0], 글 = 칼 || 왜 || 끝 || 트 ? '' : 첫 && 재 ? '새 식단을 받기 전까지 지금 식단을 드세요' : (물음[걸음][3] || '');
+  const 창 = () => { const 끝 = 걸음 === 'sum', 줄 = 차례(), n = 줄.indexOf(걸음) + 1, 칼 = 걸음 === 'kc', 왜 = 걸음 === 'why', 첫 = !끝 && n === 1 && !고침, 뒤 = 부모 || !!온몸 || (걸음 !== 시작 && (고침 || 끝 || !첫)), 달 = 걸음 === 'until' && 달력;
+    const 제목 = 왜 ? '칼로리 Q&amp;A'  : 칼 ? '칼로리를 입력해 주세요' : 끝 ? (직접 ? '하루 칼로리예요' : 트 ? '이대로 만들까요?' : '이대로 보낼까요?') : 달 ? (달력칸 === 'from' ? '시작하는 날을 선택해 주세요' : '끝나는 날을 선택해 주세요') : 물음[걸음][0], 글 = 칼 || 왜 || 끝 || 트 ? '' : 첫 && 재 ? '새 식단을 받기 전까지 지금 식단을 드세요' : (물음[걸음][3] || '');
     return `<div class="g124" data-step="${걸음}"><div class="h2 g120hd g124h"><span>${제목}${글 ? `<small>${글}</small>` : ''}</span>${뒤 ? '<button class="g120top" data-act="g124:back">‹ 뒤로</button>' : ''}</div>
-      ${끝 || 고침 || 칼 || 왜 ? '' : `<div class="g124p" aria-label="${줄.length}개 중 ${n}번째"><i><u style="width:${Math.round(n / 줄.length * 100)}%"></u></i><span>${n} / ${줄.length}</span></div>`}
-      ${왜 ? (자동셈() ? 왜글(근거(자동셈(), 지금답())) : '') : 칼 ? 칼로리() : 끝 ? (직접 ? 결과() : 확인()) : 걸음 === 'tw' ? 몸무게() : 걸음 === 'until' ? 언제() : (첫 ? 인바디줄() : '') + 고름(걸음, 걸음 === 'days' ? 'c4' : 'c1') + (첫 && 직접 ? '<button type="button" class="g124pick" data-act="g124:kc"><b>칼로리 직접 설정</b><i>›</i></button>' : '')}</div>`; };
+      ${끝 || 고침 || 칼 || 왜 || 온몸 ? '' : `<div class="g124p" aria-label="${줄.length}개 중 ${n}번째"><i><u style="width:${Math.round(n / 줄.length * 100)}%"></u></i><span>${n} / ${줄.length}</span></div>`}
+      ${왜 ? (자동셈() ? 왜글(근거(자동셈(), 지금답())) : '') : 칼 ? 칼로리() : 끝 ? (직접 ? 결과() : 확인()) : 걸음 === 'me' ? 몸정보() : 걸음 === 'w' ? 지금무게() : 걸음 === 'tw' ? 몸무게() : 걸음 === 'until' ? 언제() : (첫 ? 인바디줄() : '') + 고름(걸음, 걸음 === 'days' ? 'c4' : 'c1') + (첫 && 직접 ? '<button type="button" class="g124pick" data-act="g124:kc"><b>칼로리 직접 설정</b><i>›</i></button>' : '')}</div>`; };
   const 그려 = () => { drawSheet(); const sb = document.getElementById('sheetbox'); if(sb) sb.scrollTop = 0; };
   const 가 = k => { 걸음 = k; 달력 = ''; if(k === 'sum') 고침 = false; 그려(); };
   /* 고른 것이 잠깐 보인 뒤(0.2초) 다음 질문으로 */
@@ -22830,13 +22867,13 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     ['goal', 'tw', 'until', 'act'].forEach(k => { if((k === 'tw' || k === 'until') && !목표필요()) delete 답[k]; else if(!됨(k)) delete 답[k]; });
     const r = 자동셈(); 직접값 = r && r.kcal === kc ? '' : String(kc); return true; };
   /* 트레이너가 회원 대신 — 답이 다 있으면 답 화면부터 · 빠진 게 있으면 그 질문부터 */
-  window.g124트 = (mid, 준) => { clearTimeout(넘기는중); 넘기는중 = 0; 트 = mid; if(!인바디(mid)){ 트 = ''; 창띄우기('인바디 측정이 필요해요', '측정하면 식단을 만들 수 있어요', '확인', null, false); return; }
-    답 = 준 ? { from:날범위('from', 준.from || '') ? 준.from : TODAY, goal:준.goal, tw:String(준.tw || ''), until:준.date || '', act:준.act, days:준.days, meals:준.meals } : {}; 달력 = ''; 고침 = 재 = 직접 = 부모 = false; 직접값 = 칸값 = ''; 온곳 = 'goal';
+  window.g124트 = (mid, 준) => { clearTimeout(넘기는중); 넘기는중 = 0; 트 = mid; 온몸 = 몸칸 = '';
+    답 = 준 ? { from:날범위('from', 준.from || '') ? 준.from : TODAY, goal:준.goal, tw:String(준.tw || ''), until:준.date || '', act:준.act, days:준.days, meals:준.meals } : {}; if(준){ if(무게됨(준.w)) 답.w = String(준.w); if(준.sex) 답.sex = 준.sex; if(준.birth) 답.birth = String(준.birth).slice(0, 4); if(준.height) 답.height = String(준.height); } 달력 = ''; 고침 = 재 = 직접 = 부모 = false; 직접값 = 칸값 = ''; 온곳 = 'goal';
     if(준) ['goal', 'tw', 'until', 'act', 'days', 'meals'].forEach(k => { if(((k === 'tw' || k === 'until') && !목표필요()) || !됨(k)) delete 답[k]; }); 걸음 = 준 ? 다음키() : 'goal'; 시작 = 걸음; openSheet(창); };
-  const 열기 = (혼자, 안에서) => { 트 = ''; clearTimeout(넘기는중); 넘기는중 = 0; const mp = (GOALS[대상()] || {}).mp; 답 = {}; 달력 = ''; 고침 = false; 직접값 = 칸값 = ''; 온곳 = 'goal'; 부모 = !!안에서; 직접 = !!혼자; 재 = !직접 && !!(mp && mp.meals && !mp.self);
-    걸음 = 직접 && 미리() ? 'sum' : 직접 && !인바디(대상()) ? 'kc' : 'goal'; 시작 = 걸음; openSheet(창); };
+  const 열기 = (혼자, 안에서) => { 트 = ''; 온몸 = 몸칸 = ''; clearTimeout(넘기는중); 넘기는중 = 0; const mp = (GOALS[대상()] || {}).mp; 답 = {}; 달력 = ''; 고침 = false; 직접값 = 칸값 = ''; 온곳 = 'goal'; 부모 = !!안에서; 직접 = !!혼자; 재 = !직접 && !!(mp && mp.meals && !mp.self);
+    걸음 = 직접 && 미리() ? 'sum' : 'goal'; 시작 = 걸음; openSheet(창); };
   /* 직접 정하기 저장 — 지금 식단은 지난 식단에 남고, 정한 칼로리가 지금 식단이 된다. 서버의 최신 계획 위에 얹는다(그사이 트레이너가 보낸 것을 덮지 않게) */
-  const 저장 = async () => { const mid = 대상(), 답있 = 다() && !!인바디(mid), q = 답있 ? 지금답() : {}, r = 자동셈(), kc = 직접값 ? +직접값 : r ? r.kcal : 0, z = 인바디(mid), ik = ((typeof D !== 'undefined' && D.intake) || {})[mid] || {}; if(!kc) return;
+  const 저장 = async () => { const mid = 대상(), 답있 = 다() && !!인바디(mid), q = 답있 ? 지금답() : {}, r = 자동셈(), kc = 직접값 ? +직접값 : r ? r.kcal : 0, z = 인바디(mid), ik = 정보(mid); if(!kc) return;
     let 밑 = GOALS[mid] || {}; if(!샘플판){ try{ const 서버 = ((await sget('plans?select=data&member_id=eq.' + encodeURIComponent(mid)))[0] || {}).data; if(서버) 밑 = 서버; }catch(e){ toast('저장하지 못했어요\n잠시 뒤 다시 해 주세요'); return; } }
     const 옛 = JSON.parse(JSON.stringify(밑)), g = Object.assign({}, 밑), 유지 = q.goal === '지금 유지';
     if(z && z.w) g.now = Object.assign({}, g.now || {}, { w:String(z.w), date:z.date }, z.fp ? { fp:String(z.fp) } : {});
@@ -22853,12 +22890,17 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
     if(mp && mp.meals) 창띄우기('하루 칼로리를 수정할까요?', `${(+mp.kcal || 0).toLocaleString()} → ${kc.toLocaleString()}kcal${mp.self ? '' : '<br>트레이너 식단은 「지난 식단」에 남아요'}`, '수정', 저장, '돌아가기'); else 저장(); };
   /* 보내기 — 답에 지금 식단을 같이 적어 둔다(새 식단이 오면 요청 표시를 닫으려고) */
   const 보내기 = () => { if(!다()){ 가(다음키()); return; } const 목 = 목표필요();
-    const 새 = { goal:답.goal, act:답.act, days:답.days, meals:답.meals, tw:목 ? +답.tw : null, from:목 ? 시작일() : null, until:목 ? 답.until : null, date:목 ? 목표날(답.until) : null, 인바디:!!인바디(대상()), 식단:window.g131서명 ? window.g131서명(대상()) : '' };
+    const 새 = { goal:답.goal, act:답.act, days:답.days, meals:답.meals, tw:목 ? +답.tw : null, from:목 ? 시작일() : null, until:목 ? 답.until : null, date:목 ? 목표날(답.until) : null, 인바디:!!잰(대상()), ...더한것(), 식단:window.g131서명 ? window.g131서명(대상()) : '' };
     window.__g124답 = 새; 통과 = true; closeSheet(); setTimeout(() => 누르기('dreq:ask'), 120); };
   const 숫자 = n => { if(걸음 === 'kc'){ if(n === '.') return; 칸값 = n === '⌫' ? 칸값.slice(0, -1) : 칸값.length >= 4 ? 칸값 : (칸값 + n).replace(/^0+/, ''); drawSheet(); return; }
-    직접값 = ''; let v = 답.tw || ''; if(n === '⌫') v = v.slice(0, -1); else if(n === '.'){ if(v && !v.includes('.')) v += '.'; } else if(/\.\d$/.test(v) || v.replace(/\..*/, '').length >= 3 && !v.includes('.')) return; else v = (v === '0' ? '' : v) + n; 답.tw = v; drawSheet(); };
+    if(걸음 === 'me'){ if(!몸칸 || n === '.') return; const 최 = 몸칸 === 'birth' ? 4 : 3; let v = String(답[몸칸] || ''); v = n === '⌫' ? v.slice(0, -1) : v.length >= 최 ? v : (v + n).replace(/^0+/, ''); 답[몸칸] = v; 직접값 = '';
+      if(몸칸 === 'birth' && 해됨(v) && n !== '⌫' && 빈것(대상()).includes('height') && !답.height) 몸칸 = 'height'; drawSheet(); return; }
+    const 칸k = 걸음 === 'w' ? 'w' : 'tw', 첫눌 = 걸음 === 'w' && 새숫자; 새숫자 = false;
+    직접값 = ''; let v = 첫눌 && n !== '⌫' ? '' : 답[칸k] || ''; if(n === '⌫') v = v.slice(0, -1); else if(n === '.'){ if(v && !v.includes('.')) v += '.'; } else if(/\.\d$/.test(v) || v.replace(/\..*/, '').length >= 3 && !v.includes('.')) return; else v = (v === '0' ? '' : v) + n; 답[칸k] = v; drawSheet(); };
   const 다음눌러 = () => { if(걸음 === 'kc'){ if(!칸값 || 칼틀림()) return; 직접값 = String(+칸값); 칸값 = ''; 가('sum'); return; }
     if(걸음 === 'until'){ if(날됨(답.until)) 가(다음키()); return; }
+    if(걸음 === 'me'){ if(됨('me')) 가(고침 && 다() ? 'sum' : 다음키()); return; }
+    if(걸음 === 'w'){ if(!무게됨(답.w)) return; 답.w = String(+답.w); const 간 = 온몸; 온몸 = ''; 가(간 === 'sum' || !간 ? 다음키() : 간); return; }
     if(몸틀림()) return; 답.tw = String(+답.tw); 가(다음키()); };
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act]'); if(!b) return; const a = b.getAttribute('data-act');
     if(/^g124[anedm]?:/.test(a)){ e.preventDefault(); e.stopImmediatePropagation(); const 값 = a.slice(a.indexOf(':') + 1);
@@ -22867,10 +22909,13 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
       if(a.startsWith('g124e:')){ 고침 = true; 달력 = ''; 걸음 = 값; 그려(); return; }
       if(a.startsWith('g124m:')){ if(!b.disabled){ 달력 = 값; 그려(); } return; }
       if(a.startsWith('g124d:')){ if(날범위(달력칸, 값)){ 답[달력칸] = 값; 직접값 = ''; if(답.until && !날됨(답.until)) delete 답.until; 달력 = ''; 그려(); } return; }
+      if(값 === 'w'){ clearTimeout(넘기는중); 넘기는중 = 0; 온몸 = 걸음; 앞몸 = 답.w || ''; const z = 인바디(대상()); 답.w = 답.w || (z ? String(z.w) : ''); 새숫자 = true; 걸음 = 'w'; 그려(); return; }
+      if(값.startsWith('in:')){ 몸칸 = 값.slice(3); drawSheet(); return; } if(값.startsWith('sex:')){ 답.sex = 값.slice(4); 직접값 = ''; drawSheet(); return; }
       if(값.startsWith('cal:')){ 달력칸 = 값.slice(4); 달력 = (달력칸 === 'from' ? 시작일() : 날됨(답.until) ? 목표날(답.until) : 달더하기(1, 늦은())).slice(0, 7); 그려(); return; }
       if(값 === 'send'){ 보내기(); return; } if(값 === 'save'){ 정하기(); return; } if(값 === 'make'){ if(!다()){ 가(다음키()); return; } if(트 && window.g133만들기) window.g133만들기(트, Object.assign(지금답(), { days:답.days, meals:답.meals })); return; }
       if(값 === 'kc'){ 온곳 = 걸음; 칸값 = ''; 가('kc'); return; } if(값 === 'why'){ 가('why'); return; } if(값 === 'auto'){ 직접값 = ''; 그려(); return; } if(값 === 'calc'){ 직접값 = ''; 가(다음키()); return; } if(값 === 'next'){ 다음눌러(); return; }
       if(값 === 'back'){ clearTimeout(넘기는중); 넘기는중 = 0; if(달력){ 달력 = ''; 그려(); return; }
+        if(온몸){ const 간 = 온몸; 온몸 = ''; 답.w = 앞몸; if(!답.w) delete 답.w; 가(간); return; }
         if(걸음 === 'why'){ 가('sum'); return; }
         if(부모 && 걸음 === 시작 && !고침){ 누르기('g131c'); return; } if(걸음 === 'kc'){ 칸값 = ''; 가(시작 === 'kc' ? 'kc' : 온곳); return; } if(걸음 === 'sum' && 직접 && !다()){ 가(시작 === 'kc' ? 'kc' : 'goal'); return; } if(고침 && 다()){ 가('sum'); return; } const 줄 = 차례(); 고침 = false; 가(걸음 === 'sum' ? 줄[줄.length - 1] : 줄[Math.max(0, 줄.indexOf(걸음) - 1)]); return; }
       const [k, ...v] = 값.split(':'); if(물음[k]) 고르면(k, v.join(':')); return; }
@@ -22911,7 +22956,7 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
    → 「피드백 남기기」 화면 머리 「종목을 눌러 피드백 남기기」 오른쪽에 「한 번에 올리기」(bulkopen = 사진 · 영상 몰아서) */
 (() => {
   let 세트줄 = '', 앞창 = null;      /* 앞창 = 이 창을 연 아래 창 — ‹ 뒤로는 왔던 창으로 (11/30) */
-  window.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act^="exd:"], [data-act^="plnm:"]'); if(!b) return;
+  window.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act^="exd:"], [data-act^="exdw:"], [data-act^="plnm:"]'); if(!b) return;
     앞창 = b.closest('#sheetbox') && !b.closest('.g125w') && document.querySelector('#sheet.open') ? sheetRender : null;
     const 줄 = (b.innerText || '').split('\n').map(x => x.trim()).filter(Boolean); 세트줄 = 줄.find(x => /kg|회|분/.test(x)) || ''; }, true);
   const 맞춤 = () => {
@@ -23195,7 +23240,7 @@ body.g129on #main{padding-bottom:96px!important}
   /* 수정하기 = 길 두 개 (직접 수정 · 트레이너 요청) — 16:26 대표 「트레이너한테 받아도 되고 직접 설정해서 해도 되고」 · 16:39 「바꾸기는 우측 상단 말고 하단에 고정 바 하나 · 수정하기 → 직접 수정 / 트레이너 요청」 */
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="g131c"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
     const 요 = 식단요청.줄[S.mid], 줄 = (a, t, s) => `<button type="button" data-act="${a}"><b>${t}</b><small>${s}</small></button>`;
-    openSheet(() => `<div class="h2">식단 수정</div><div class="g124o c1 g131o2">${줄('g124self', '직접 수정', '칼로리를 다시 계산하거나 직접 적어요')}${요 ? 줄('dreq:cancel', '요청 취소', '트레이너에게 보낸 요청을 취소해요') : 줄('dreq:ask', '트레이너 요청', '나에게 맞는 칼로리와 식단을 받아요')}</div>`); }, true);
+    openSheet(() => `<div class="h2">칼로리 재설정</div><div class="g124o c1 g131o2">${줄('g124self', '직접 설정', '칼로리를 다시 계산하거나 직접 입력해요')}${요 ? 줄('dreq:cancel', '요청 취소', '트레이너에게 보낸 요청을 취소해요') : 줄('dreq:ask', '트레이너 요청', '나에게 맞는 칼로리와 식단을 받아요')}</div>`); }, true);
 
   /* ── 하루 목표 카드 (오늘 기록) ── */
   const 옛줄 = g34줄;
@@ -23203,7 +23248,7 @@ body.g129on #main{padding-bottom:96px!important}
     const mp = 식단of(mid), 요 = 식단요청.줄[mid], 아 = `<span class="ic">${B2아.target || ''}</span>`;
     const 취소 = '<button class="g131s" data-act="dreq:cancel">요청 취소</button>', st = dietStat(mid, day, day), g = st.ready ? Math.round(st.target) : 0;
     if(!mp) return 요 ? `<div class="b2c g34 g131g"><div class="g34r">${아}<span class="t"><b>식단을 요청했어요</b><small>트레이너가 보내면 여기에 나와요</small></span>${취소}</div></div>`
-      : g ? `<div class="b2c g34 g131g"><div class="g34r">${아}<span class="t"><b>하루 목표 ${천(g)}kcal</b><small>운동 계획에서 계산</small></span>${S.dietTab === 'plan' ? '' : '<button class="g131s" data-act="g131c">수정하기</button>'}</div></div>`
+      : g ? `<div class="b2c g34 g131g"><div class="g34r">${아}<span class="t"><b>하루 목표 ${천(g)}kcal</b><small>운동 계획에서 계산</small></span>${S.dietTab === 'plan' ? '' : '<button class="g131s" data-act="g131c">재설정</button>'}</div></div>`
       : 옛줄.apply(this, arguments).replace('data-act="sub:plan">직접 정하기', 'data-act="g124self">직접 설정').replace('>트레이너에게 요청</button>', '>트레이너 요청</button>');
     return ''; };      /* 받은 뒤 = 카드 없음 (남은 칼로리 · 내 식단 = 고리 카드 / 다시 요청 = 내 식단 안) */
   /* 같은 요청이 한 화면에 두 번 나오지 않게 — 카드가 맡는다 */
@@ -23233,7 +23278,7 @@ body.g129on #main{padding-bottom:96px!important}
   window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act^="g131o:"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); const i = b.dataset.act.slice(6); S.g131o = S.g131o || {}; S.g131o[i] = !S.g131o[i]; render(); }, true);
   /* 탭 이름 = 단추 이름 (같은 것은 같은 말) */
   const 옛화면 = vDiet; vDiet = function(){ const o = 옛화면.apply(this, arguments); if(S.who !== 'tr' && o && o.body) { o.body = o.body.replace('>내 식단 계획</button>', '>내 식단</button>');
-    if(S.dietTab === 'plan' && (식단of(S.mid) || (dietStat(S.mid, TODAY, TODAY).ready && !식단요청.줄[S.mid]))) o.foot = '<button class="btn main g131ft" data-act="g131c">수정하기</button>'; } return o; };      /* 내 식단 = 아래 고정 「수정하기」 (메뉴 바로 위 · 앱 공용 아래 줄) */
+    if(S.dietTab === 'plan' && (식단of(S.mid) || (dietStat(S.mid, TODAY, TODAY).ready && !식단요청.줄[S.mid]))) o.foot = '<button class="btn main g131ft" data-act="g131c">칼로리 재설정</button>'; } return o; };      /* 내 식단 = 아래 고정 「수정하기」 (메뉴 바로 위 · 앱 공용 아래 줄) */
 
   /* ── 오늘 기록 줄이기 ── */
   { const 옛요약 = b2식단요약, 옛주 = b2식단주;
@@ -23328,21 +23373,24 @@ body.g129on #main{padding-bottom:96px!important}
   const 언제 = r => r.일 === 0 ? '오늘' : r.일 === 1 ? '어제' : r.일 + '일 전', 회원이름 = mid => (MEMBERS.find(m => m.id === mid) || {}).n || '', 이름 = r => esc(r.이름 || 회원이름(r.mid) || '회원');
   const 남은 = () => S.who === 'tr' ? 요청들.filter(r => r.이름 || 내회원(r.mid)).sort((a, b) => (!!a.인없음 - !!b.인없음) || b.일 - a.일) : [];
   const 띠 = (act, 작은, 큰) => `<button class="hline g29in" data-act="${act}"><span class="g29dot"></span><b>${큰 || '식단 요청이 왔어요'}</b><small>${작은}</small><i>›</i></button>`;
-  const 줄들 = L => L.map(r => `<button class="mrow2" data-act="g133:${요청들.indexOf(r)}">${얼굴갈래(r.mid || 'x')}<span class="mt"><b>${이름(r)} 회원</b><small>${r.인없음 ? '인바디 측정 필요' : esc(r.글) + ' · ' + 언제(r) + ' 요청'}</small></span><em class="go${r.인없음 ? ' q' : ''}">${r.인없음 ? '›' : '확인 ›'}</em></button>`).join('');
+  const 줄들 = L => L.map(r => `<button class="mrow2" data-act="g133:${요청들.indexOf(r)}">${얼굴갈래(r.mid || 'x')}<span class="mt"><b>${이름(r)} 회원</b><small>${r.인없음 ? '몸무게 입력 필요' : esc(r.글) + ' · ' + 언제(r) + ' 요청'}</small></span><em class="go${r.인없음 ? ' q' : ''}">${r.인없음 ? '›' : '확인 ›'}</em></button>`).join('');
   const 앞에 = (글, 찾을, 넣을) => { const i = 글.indexOf(찾을); return i < 0 ? 넣을 + 글 : 글.slice(0, i) + 넣을 + 글.slice(i); };
   const 몸of = mid => { const l = ((typeof D !== 'undefined' && D.blog) || {})[mid] || []; return l.length ? l[l.length - 1] : null; };
+  const 몸답 = (mid, q) => { const z = 몸of(mid), w = +((q || {}).w) || 0; return !w ? (z && +z.w ? z : null) : z && +z.w === w ? z : { w, fp:z && +z.fp ? z.fp : '', m:'', date:TODAY, 직접:true }; };
+  const 정보답 = (mid, q) => { const a = window.g136정보(mid), b = q || {}; return { sex:a.sex || b.sex || '', birth:a.birth || b.birth || '', height:+(a.height || b.height) || '' }; };
+  const 빠짐 = (mid, q) => { if(!mid) return false; if(!몸답(mid, q)) return true; const i = 정보답(mid, q); return window.g136빈것(mid).some(k => !i[k]); };
 
   /* 진짜 요청 받기 */
   let 받은때 = 0, 받는중 = false;
   const 받기 = async 꼭 => { if(샘플판 || S.who !== 'tr' || !TRAINER || 받는중 || (!꼭 && Date.now() - 받은때 < 60000)) return; 받는중 = true; 받은때 = Date.now();
     try{ const r = await sget('diet_reqs?select=id,member_id,created_at,survey&done_at=is.null&canceled_at=is.null&order=created_at.asc&limit=200') || [], 전 = 요청들.map(x => x.id).join(), 본 = new Set();
       const 새 = r.filter(x => !본.has(x.member_id) && 본.add(x.member_id)).map(x => { const d = new Date(x.created_at), 날 = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), q = x.survey || null;
-        return { id:x.id, mid:x.member_id, 글:(q && q.goal) || '식단', 일:Math.max(0, Math.round((new Date(TODAY) - new Date(날)) / 864e5)), 인없음:!몸of(x.member_id), 답:q }; });
+        return { id:x.id, mid:x.member_id, 글:(q && q.goal) || '식단', 일:Math.max(0, Math.round((new Date(TODAY) - new Date(날)) / 864e5)), 인없음:!몸답(x.member_id, q), 답:q }; });
       요청들.splice(0, 요청들.length, ...새); if(전 !== 새.map(x => x.id).join() && ['t_today', 't_member'].includes(S.screen) && !document.getElementById('g133') && !document.querySelector('#sheet.open')) render(); }
     catch(e){ console.error('식단 요청 받기', e); } 받는중 = false; };
   const 답됨 = q => !!(q && q.goal && q.act && q.meals && (q.goal === '지금 유지' || (q.tw && q.date > TODAY)));
   /* 요청 열기 — 답이 다 있으면 바로 확인 화면, 없거나 기간이 지났으면 그 질문부터 */
-  const 요청열기 = r => { if(r.mid && !r.인없음 && !답됨(r.답)) window.g124트(r.mid, r.답 || null); else 열기({ mid:r.mid, 답:r.답 || {}, 요청:r }); };
+  const 요청열기 = r => { if(r.mid && (!답됨(r.답) || 빠짐(r.mid, r.답))) window.g124트(r.mid, r.답 || null); else 열기({ mid:r.mid, 답:r.답 || {}, 요청:r }); };
 
   /* ① 오늘 탭 — 큰 카드 아래 · 오늘 수업 예약 위 */
   const 옛오늘 = tToday; tToday = function(){ setTimeout(받기, 0); const o = 옛오늘.apply(this, arguments), L = 남은(); if(L.length && o && o.body) o.body = 앞에(o.body, '<div class="fsec', 띠(L.length > 1 ? 'g133l' : 'g133:' + 요청들.indexOf(L[0]), L.length > 1 ? L.length + '명' : 이름(L[0]) + ' 회원')); return o; };
@@ -23355,14 +23403,14 @@ body.g129on #main{padding-bottom:96px!important}
   const 지금답 = mid => { const g = GOALS[mid] || {}, mp = g.mp; if(!mp || mp.self || !(mp.meals || []).length) return null;
     const a = Object.assign({ goal:목말[mp.goal] || '', tw:+(g.to || {}).w || 0, from:String(mp.from || mp.at || TODAY).slice(0, 10), date:(g.to || {}).date || '', act:(g.calc || {}).act || '', days:'', meals:mp.meals.filter(x => x.n !== '간식').length + '끼' }, mp.ans || {});
     return a.goal && a.act && (a.goal === '지금 유지' || (a.tw && a.date > TODAY)) ? a : null; };
-  const 시작 = mid => { const r = 요청들.find(x => x.mid === mid); if(!몸of(mid)){ window.g124트(mid, null); return; } if(r){ 요청열기(r); return; } const a = 지금답(mid); if(a) 열기({ mid, 답:a, mp:GOALS[mid].mp }); else window.g124트(mid, null); };
+  const 시작 = mid => { const r = 요청들.find(x => x.mid === mid); if(r){ 요청열기(r); return; } const a = 지금답(mid); if(a && 빠짐(mid, a)){ window.g124트(mid, a); return; } if(a) 열기({ mid, 답:a, mp:GOALS[mid].mp }); else window.g124트(mid, null); };
   window.g133만들기 = (mid, 답) => 열기({ mid, 답, 설문:true, 요청:요청들.find(x => x.mid === mid) });
 
   /* 확인 화면 */
   let 지금 = null, 바뀜 = false;
   const 닫기 = () => { const e = document.getElementById('g133'); if(e) e.remove(); 지금 = null; 바뀜 = false; window.__g133자료 = null; };
-  const 열기 = x => { if(!x) return; 닫기(); 지금 = x; const r = x.요청 || {}, 사람 = r.이름 || 회원이름(x.mid), z = 몸of(x.mid || 'm_demo_seoa'), ik = ((typeof D !== 'undefined' && D.intake) || {})[x.mid] || {}, 더 = new URLSearchParams(location.search).get('ez') || '';
-    window.__g133자료 = { 이름:사람, 답:x.답, 답바꿈:!!x.mid, 몸:더 === '없음' || r.인없음 || !z ? null : { w:+z.w, fp:+z.fp || '', m:+z.m || '', 때:z.date }, 상담:{ sex:ik.sex || '여', birth:ik.birth || '1995-04-12', height:+ik.height || 164 }, mp:x.mp ? JSON.parse(JSON.stringify(x.mp)) : null };
+  const 열기 = x => { if(!x) return; 닫기(); 지금 = x; const r = x.요청 || {}, 사람 = r.이름 || 회원이름(x.mid), z = 몸답(x.mid || (샘 ? 'm_demo_seoa' : ''), x.답), ik = 정보답(x.mid, x.답), 더 = new URLSearchParams(location.search).get('ez') || '';
+    window.__g133자료 = { 이름:사람, 답:x.답, 답바꿈:!!x.mid, 몸:더 === '없음' || r.인없음 || !z ? null : { w:+z.w, fp:+z.fp || '', m:+z.m || '', 때:z.date, 직접:!!z.직접 }, 상담:샘 && !x.mid ? { sex:'여', birth:'1995-04-12', height:164 } : ik, mp:x.mp ? JSON.parse(JSON.stringify(x.mp)) : null };
     const 원 = S.screen; S.screen = 't_member'; const 윗줄 = bar(x.mp || x.설문 ? '식단 보내기' : '식단 확인', `<span class="sub">${esc(사람)} 회원</span>`, 'g133x'); S.screen = 원;      /* 안쪽 화면 윗줄 = 뒤로 · 제목 (종 · 프로필은 탭 첫 화면에만) */
     const e = document.createElement('div'); e.id = 'g133'; e.innerHTML = `<div id="top">${윗줄}</div>`; const f = document.createElement('iframe'); f.title = '식단 확인'; f.src = '식단보내기.html?tone=app' + (더 && 더 !== '없음' ? '&pop=' + encodeURIComponent(더) : ''); e.appendChild(f); document.body.appendChild(e); };
   const 나가도 = async () => !바뀜 || await 물어('바꾼 내용이 사라져요\n나갈까요?', '저장 안 함');
@@ -23494,7 +23542,7 @@ body.g129on #main{padding-bottom:96px!important}
       ['지난 기록으로 다시 하기', '지난번과 똑같이 운동할 때', { 말:'반복', 길:[[T('tab:records'), '아래에서 「기록」을 눌러요'], ['#main [data-act^="g85d:"]', '다시 하고 싶은 날을 눌러요'], ['#sheet.open button::이 기록으로 시작', '이 단추를 누르면 같은 운동으로 시작해요', { 보기:1 }]] }],
       ['부위별 운동량 보기', '이번 주에 덜 한 부위가 궁금할 때', { 말:'3D 몸 근육', 길:[[T('tab:records'), '아래에서 「기록」을 눌러요'], [A('anat:ex'), '「운동분석」을 눌러요'], ['#main .b2bal > :nth-child(2)', '어느 부위를 많이 했는지 한눈에 보여요', { 보기:1 }]] }]]],
     ['식단', 그.식단, [
-      ['트레이너에게 식단 요청하기', '하루에 얼마나 먹을지 모를 때', { 새:1, 말:'칼로리 설문', 길:[식탭, [M('dreq:ask'), '「트레이너 요청」을 눌러요'], [H('g124:goal:체중 감량'), '내 목적을 선택해요'], ['#sheetbox .g124', '질문 6개에 답하면 요청을 보낼 수 있어요', { 보기:1 }]] }],
+      ['트레이너에게 식단 요청하기', '하루에 얼마나 먹을지 모를 때', { 새:1, 말:'칼로리 설문', 길:[식탭, [M('dreq:ask'), '「트레이너 요청」을 눌러요'], [H('g124:goal:체중 감량'), '내 목적을 선택해요'], ['#sheetbox .g124', '질문에 답하면 트레이너에게 보낼 수 있어요', { 보기:1 }]] }],
       ['칼로리 직접 설정하기', '스스로 목표를 정하고 싶을 때', { 새:1, 말:'계산', 길:[식탭, [M('g124self'), '「직접 설정」을 눌러요'], [H('g124:goal:체중 감량'), '내 목적을 선택해요'], ['#sheetbox .g124', '질문에 답하면 하루 칼로리가 바로 나와요', { 보기:1 }]] }],
       ['식단의 음식 수정하기', '다른 음식을 먹고 싶을 때', { 새:1, 말:'교체 변경 메뉴', 준:[받은식단], 길:[식탭, 내식, [M('g131o:1'), '수정할 끼니를 펼쳐요'], ['#main [data-act^="g132:1:"]', '다른 음식으로 바꿀 줄을 눌러요'], ['#sheetbox', '음식을 선택하면 양도 자동으로 맞춰 줘요', { 보기:1 }]] }],
       ['칼로리 계산 방법 보기', '왜 이 칼로리인지 궁금할 때', { 새:1, 말:'Q&A 질문', 준:[직접식단], 길:[식탭, 내식, [M('g124why'), '물음표를 눌러요'], ['#sheetbox', '칼로리를 어떻게 정했는지 알려 줘요', { 보기:1 }]] }]]],
@@ -23519,7 +23567,7 @@ body.g129on #main{padding-bottom:96px!important}
       ['회원 찾고 기록 보기', '회원의 상태를 확인할 때', { 말:'검색 1RM 분석', 길:[회탭, 회원줄('회원을 선택해요'), [A('tana:m_demo_seoa'), '「기록 분석」을 눌러요', { 닫:1 }], ['#main', '운동량과 변화를 한눈에 볼 수 있어요', { 보기:1 }]] }],
       ['개인운동 지정하기', '회원이 혼자 할 운동을 보낼 때', { 말:'루틴', 길:[회탭, 회원줄('운동을 보낼 회원을 선택해요'), [M('zjopen:m_demo_seoa:개인운동'), '「개인운동 지정」을 눌러요', { 닫:1 }], ['#sheetbox', '날짜와 루틴을 선택하면 회원 앱의 홈에 떠요', { 보기:1 }]] }]]],
     ['식단', 그.식단, [
-      ['식단 보내기', '회원에게 식단을 만들어 줄 때', { 새:1, 말:'칼로리 설문', 길:[회탭, 회원줄('식단을 보낼 회원을 선택해요'), ['#main [data-act^="g133go:"]', '「식단 보내기」를 눌러요', { 닫:1 }], [H('g124:goal:체중 감량'), '회원의 목적을 선택해요'], ['#sheetbox .g124', '질문 6개에 답하면 식단이 만들어져요', { 보기:1 }]] }],
+      ['식단 보내기', '회원에게 식단을 만들어 줄 때', { 새:1, 말:'칼로리 설문', 길:[회탭, 회원줄('식단을 보낼 회원을 선택해요'), ['#main [data-act^="g133go:"]', '「식단 보내기」를 눌러요', { 닫:1 }], [H('g124:goal:체중 감량'), '회원의 목적을 선택해요'], ['#sheetbox .g124', '질문에 답하면 식단이 만들어져요', { 보기:1 }]] }],
       ['식단 요청 받기', '오늘 화면에 요청이 떴을 때', { 새:1, 말:'칼로리', 준:['js:window.g133연습요청()'], 길:[[M('g133:0'), '오늘 화면에서 요청 알림을 눌러요'], ['#g133 iframe >> .z_kc', '자동으로 계산된 칼로리를 확인해요', { 보기:1 }], ['#g133 iframe >> .z_b2', '필요하면 음식을 수정해요', { 보기:1 }], ['#g133 iframe >> .z_go', '이 단추를 누르면 회원 앱에 가요', { 보기:1 }]] }],
       ['회원 식단에 피드백하기', '회원이 식단을 올렸을 때', { 말:'끼니', 길:[피탭, [A('tfm:diet'), '「식단」을 눌러요'], [A('tmeals:m_demo_seoa'), '회원을 선택해요'], ['[data-act^="meal:meal"]', '끼니를 눌러요'], ['[data-act^="mnopen:"]', '여기를 눌러 피드백을 남겨요', { 보기:1 }]] }]]],
     ['자료', 그.자료, [
@@ -23609,5 +23657,161 @@ body.g129on #main{padding-bottom:96px!important}
 
 
 
+<script>
+/* g136 (11/30 10:46 대표 폰 확인 10가지) */
+/* 9 끝 화면 「기록 보기」 = 늘 기록 › 지난 기록 (마지막에 보던 칸 X) */
+window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act="g136log"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  S.anaT = 'log'; const x = document.createElement('button'); x.setAttribute('data-act', 'tab:records'); x.hidden = true; document.body.appendChild(x); x.click(); x.remove(); setTimeout(() => { S.anaT = 'log'; if(S.screen === 'records'){ render(); const m = document.getElementById('main'); if(m) m.scrollTop = 0; } }, 0); }, true);
+/* 12 기록 › 지난 기록 「월」 — ‹ 달 › 로 지난달 · 숫자와 목록 = 고른 달(또는 고른 기간) · 달력은 「달력 보기」 를 누르면 뜨는 아래 창
+   (11/30 11:48 대표 「월로 달력까지 보면 내용이 너무 많다 · 팝업이나 접었다 펼쳤다」 → 앱 날짜 고르기와 같은 아래 창)
+   창 = 하루씩(날 누르면 그날 창 · ‹ 뒤로 = 달력) · 기간(시작 → 끝 · 최대 31일 · 11/30 11:46 대표 확정 · 끝나는 날을 누르면 닫히고 바로 보임) · 「월」 을 다시 누르면 이번 달 */
+const g137최대 = 31, g137옛 = g11운동, g137두 = n => String(n).padStart(2, '0');
+const g137처음 = () => { S.g137m = S.g137a = S.g137b = S.g137x = ''; S.g137t = '하루'; };
+const g137옮 = (m, n) => { const d = new Date(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + g137두(d.getMonth() + 1); };
+const g137날수 = (x, z) => Math.round((new Date(z + 'T12:00:00') - new Date(x + 'T12:00:00')) / 864e5) + 1;
+const g137날글 = (d, 기준) => (d.slice(0, 4) !== (기준 || TODAY).slice(0, 4) ? +d.slice(0, 4) + '년 ' : '') + +d.slice(5, 7) + '월 ' + +d.slice(8) + '일';
+function g137것(mid){ if(S.g137mid !== mid){ S.g137mid = mid; g137처음(); }
+  const 이달 = TODAY.slice(0, 7), 다 = D.workouts.filter(w => w.mid === mid && w.done && 세트있나(w) && w.date <= TODAY).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const 첫달 = [g137옮(이달, -1), 다.length ? 다[다.length - 1].date.slice(0, 7) : 이달].sort()[0];
+  let 달 = S.g137m || 이달; if(달 > 이달) 달 = 이달; if(달 < 첫달) 달 = 첫달;
+  const 머리 = `<span class="g137m"><button type="button" data-act="g137m:${g137옮(달, -1)}" aria-label="이전 달"${달 <= 첫달 ? ' disabled' : ''}>‹</button><b>${달.slice(0, 4) !== TODAY.slice(0, 4) ? +달.slice(0, 4) + '년 ' : ''}${+달.slice(5)}월</b><button type="button" data-act="g137m:${g137옮(달, 1)}" aria-label="다음 달"${달 >= 이달 ? ' disabled' : ''}>›</button></span>`;
+  return { 다, 달, 머리, 끝날:new Date(+달.slice(0, 4), +달.slice(5, 7), 0).getDate() }; }
+g11운동 = function(mid){ if((S.g11p || '주') !== '월') return g137옛(mid);
+  const { 다, 달, 머리, 끝날 } = g137것(mid), a = S.g137a || '', b = S.g137b || '', 부터 = b ? a : 달 + '-01', 까지 = b ? b : 달 + '-' + g137두(끝날), ws = 다.filter(w => w.date >= 부터 && w.date <= 까지);
+  const 개인 = new Set(ws.filter(w => w.kind !== '수업').map(w => w.date)).size, 수업 = ws.filter(w => w.kind === '수업').length, 분 = Math.round(ws.reduce((x, w) => x + (+w.dur || 0), 0) / 60);
+  const 묶 = []; ws.forEach(w => { const k = 주첫날(w.date), g = 묶[묶.length - 1]; if(g && g.k === k) g.ws.push(w); else 묶.push({ k, ws:[w] }); });
+  const 머 = k => { const x = k < 부터 ? 부터 : k, z = addDays(k, 6) > 까지 ? 까지 : addDays(k, 6); return `${+x.slice(5, 7)}/${+x.slice(8)} ~ ${+z.slice(5, 7)}/${+z.slice(8)}`; };
+  return `<div class="b2c g137"><div class="b2h">${b ? '<span><b>선택한 기간</b></span>' : 머리}<span class="b2tx"><button data-act="g11p:주">주</button><button class="on" data-act="g11p:월">월</button></span></div>
+    ${b ? `<div class="g137h"><b>${g137날글(a)} ~ ${g137날글(b, a)}</b><span>${g137날수(a, b)}일</span><button type="button" data-act="g137r">월 전체 보기</button></div>` : ''}
+    <div class="b2top"><b>${ws.length}</b><span>번 운동했어요</span></div>
+    <div class="b2s3"><div>${b2아('person-simple-run')}<span><small>개인운동</small><b>${개인}<u>회</u></b></span></div><div>${b2아('barbell')}<span><small>PT 수업</small><b>${수업}<u>회</u></b></span></div><div>${b2아('calendar-check')}<span><small>운동 시간</small><b>${분.toLocaleString()}<u>분</u></b></span></div></div>
+    <button type="button" class="btn sub g137go" data-act="g137o">달력 보기</button></div>
+    ${묶.length ? 묶.map(g => `<div class="g11wk">${머(g.k)} · ${g.ws.length}번</div>${g.ws.map(g11줄).join('')}`).join('') : `<div class="g11none">${b ? '이 기간' : '이 달'}엔 운동 기록이 없어요</div>`}`; };
+function g137창(){ openSheet(() => { const { 다, 달, 머리, 끝날 } = g137것(S.mid), 기간 = S.g137t === '기간', x = 기간 ? S.g137x || '' : '', a = x || (기간 ? S.g137a || '' : ''), b = x ? '' : 기간 ? S.g137b || '' : '';
+  let c = '<span></span>'.repeat(new Date(+달.slice(0, 4), +달.slice(5) - 1, 1).getDay());
+  for(let d = 1; d <= 끝날; d++){ const ds = 달 + '-' + g137두(d), 그날 = 다.filter(w => w.date === ds), pt = 그날.some(w => w.kind === '수업'), 개 = 그날.some(w => w.kind !== '수업');
+    const 못 = ds > TODAY || (기간 ? !!x && Math.max(g137날수(x, ds), g137날수(ds, x)) > g137최대 : !그날.length);
+    const 안 = a && (b ? ds >= a && ds <= b : ds === a), 꼴 = [안 ? 'in' : '', 안 && ds === a ? 'a' : '', 안 && ds === (b || a) ? 'z' : ''].filter(Boolean).join(' ');
+    c += `<button type="button" class="${꼴}" data-act="g137d:${ds}"${못 ? ' disabled' : ''} aria-label="${+달.slice(5)}월 ${d}일${pt ? ' · PT 수업' : ''}${개 ? ' · 개인운동' : ''}"><i class="${pt ? 'pt' : 개 ? 'me' : ''}${ds === TODAY ? ' t' : ''}">${d}</i></button>`; }
+  const 말 = !기간 ? '' : `<div class="g137h">${x ? `<b>${g137날글(x)}부터</b><span>끝나는 날 선택</span><button type="button" data-act="g137c">다시 선택</button>` : `<b>시작하는 날 선택</b><span>최대 ${g137최대}일</span>`}</div>`;
+  return `<div class="h2">달력</div><div class="g137s"><button type="button" class="${기간 ? '' : 'on'}" data-act="g137t:하루">하루씩 보기</button><button type="button" class="${기간 ? 'on' : ''}" data-act="g137t:기간">기간 선택</button></div>
+    <div class="g137k">${머리}</div>${말}
+    <div class="g137w">${'일월화수목금토'.split('').map(d => `<span>${d}</span>`).join('')}</div><div class="g137c">${c}</div>
+    <div class="b2lg"><span><i class="pt"></i>PT 수업</span><span><i class="me"></i>개인운동</span></div>`; }); }
+window.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-act]'), v = t ? t.getAttribute('data-act') : '';
+  if(v === 'tab:records' || v === 'g11p:월' || v === 'g11p:주'){ g137처음(); return; }      /* 새로 들어오거나 「월」 을 다시 누르면 이번 달부터 */
+  if(!v.startsWith('g137') || t.disabled) return; const x = v.slice(6), 창 = !!t.closest('#sheetbox');
+  if(v === 'g137o'){ S.g137x = ''; if(!창) S.g137t = S.g137b ? '기간' : '하루'; e.preventDefault(); e.stopImmediatePropagation(); g137창(); return; }
+  if(v.startsWith('g137m:')) S.g137m = x;
+  else if(v.startsWith('g137t:')){ S.g137t = x; S.g137x = ''; }
+  else if(v === 'g137c') S.g137x = '';
+  else if(v === 'g137r') S.g137a = S.g137b = S.g137x = '';
+  else if(v.startsWith('g137d:')){ if(S.g137t !== '기간'){ e.preventDefault(); e.stopImmediatePropagation(); S.g86from = 'g137'; g85창(x); return; }
+    if(!S.g137x) S.g137x = x; else { [S.g137a, S.g137b] = [S.g137x, x].sort(); S.g137x = ''; closeSheet(); render(); document.getElementById('main').scrollTop = 0; e.preventDefault(); e.stopImmediatePropagation(); return; } }
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation(); const 위 = document.getElementById('main').scrollTop; render(); document.getElementById('main').scrollTop = 위; if(창) drawSheet(); }, true);
+/* 11 끝 화면 「피드백 남기기」 = 한 창 : 몰아서 올리기(사진 · 영상 여러 개) / 종목별 — 숫자 = 이번 수업에 남긴 것 */
+window.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act^="g136fb:"]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); const wid = b.getAttribute('data-act').slice(7);
+  openSheet(() => { const w = D.workouts.find(x => x.id === wid); if(!w) return '<div class="h2">피드백 남기기</div>';
+    const 줄 = w.items.filter(it => !isMemo(it.ex) && it.sets.length).map(it => { const n = 수업피드백(w, it).length, e = exOf(it.ex) || {};
+      return `<button class="g136x${n ? ' ok' : ''}" data-act="exdw:${it.ex}:${it.va}:${w.mid}:${w.id}"><u>${g38그림(e)}</u><span><b>${esc(e.n || exName(it.ex, it.va))}</b><small>${n ? `이번 수업에 ${n}개 남겼어요` : '아직 안 남겼어요'}</small></span><em>${n ? '더 남기기' : '남기기'} ›</em></button>`; }).join('');
+    return `<div class="h2">피드백 남기기</div><button class="btn main g136u" data-act="bulkopen:${esc(w.id)}">몰아서 올리기<small>사진 · 영상 여러 개를 한 번에</small></button>${줄 ? `<span class="lbl">종목별</span><div class="g136l">${줄}</div>` : ''}`; }); }, true);
+</script>
+<style>
+/* 2 첫 질문의 몸무게 칸 = 지금 누를 것 광택(G광택 · 2.4초 · 흰 줄기 + 금빛 가장자리) — 마지막 화면은 「보내기」 단추만 반짝 */
+html body #sheetbox .g124ib.has{cursor:pointer}
+html body #sheetbox .g124[data-step="goal"] .g124ib.has{position:relative;overflow:hidden;isolation:isolate;background:#fff!important;border:1.5px solid #cdb79e!important}
+html body #sheetbox .g124[data-step="goal"] .g124ib.has::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background-image:linear-gradient(105deg,transparent 30%,rgba(214,170,105,.34) 41%,rgba(255,255,255,.9) 50%,rgba(214,170,105,.34) 59%,transparent 70%);background-size:260% 100%;background-repeat:no-repeat;animation:g136빛 2.4s linear infinite}
+@keyframes g136빛{0%{background-position:130% 0}70%,100%{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){html body #sheetbox .g124[data-step="goal"] .g124ib.has::after{animation:none;display:none}}
+/* 12 지난 기록 달력 — 운동한 날 = 동그라미(PT 수업 청록 · 개인운동 베이지 — 아래 목록의 점 색과 같은 뜻 · 「주」 카드의 PT 수업도 옅은 청록 → 같은 청록 : 흰 바탕에서 안 보였음) · 오늘 = 갈색 테 · 고른 기간 = 옅은 띠 + 양 끝 갈색 겹테 */
+html body :is(#main,#sheetbox) .g137m{display:flex;align-items:center;gap:4px;margin-left:-8px}
+html body :is(#main,#sheetbox) .g137m b{min-width:46px;text-align:center;font-size:17px!important;white-space:nowrap}
+html body :is(#main,#sheetbox) .g137m button{width:40px;height:40px;border-radius:50%;border:1px solid #cdb79e;background:#fff;color:#6f4a2f;font-family:inherit;font-size:18px;font-weight:700;line-height:1;padding:0;cursor:pointer}
+html body :is(#main,#sheetbox) .g137m button:disabled{border-color:#ece4d9;color:#cdc3b7;cursor:default}
+html body :is(#main,#sheetbox) .g137s{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#efe8df;margin:0 0 12px}
+html body :is(#main,#sheetbox) .g137s button{height:42px;border:0;border-radius:11px;background:none;color:#837666;font-family:inherit;font-size:15px!important;font-weight:700!important;cursor:pointer}
+html body :is(#main,#sheetbox) .g137s button.on{background:#fff;color:#6f4a2f;box-shadow:0 1px 4px rgba(70,45,25,.14)}
+html body :is(#main,#sheetbox) .g137h{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;min-height:40px;margin:0 2px 8px}
+html body :is(#main,#sheetbox) .g137h b{font-size:15px;font-weight:800;color:#1f1813!important}
+html body :is(#main,#sheetbox) .g137h span{font-size:14px;font-weight:600;color:#837666}
+html body :is(#main,#sheetbox) .g137h button{margin-left:auto;height:40px;border:1.5px solid #cdb79e;border-radius:999px;background:#fff;color:#6f4a2f;font-family:inherit;font-size:14px!important;font-weight:700!important;padding:0 14px;cursor:pointer}
+html body :is(#main,#sheetbox) .g137w,html body :is(#main,#sheetbox) .g137c{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+html body :is(#main,#sheetbox) .g137w{font-size:13px;font-weight:700;color:#837666;margin:4px 0}
+html body :is(#main,#sheetbox) .g137c{row-gap:4px}
+html body :is(#main,#sheetbox) .g137c button{height:44px;display:grid;place-items:center;border:0;background:none;padding:0;margin:0;font-family:inherit;cursor:pointer;position:relative}
+html body :is(#main,#sheetbox) .g137c button:disabled{cursor:default}
+html body :is(#main,#sheetbox) .g137c button i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-style:normal;font-size:15px!important;font-weight:700!important;color:#5d5249!important;box-sizing:border-box}
+html body :is(#main,#sheetbox) .g137c button:disabled i{color:#b3a798!important;font-weight:600!important}
+html body :is(#main,#sheetbox) .g137c button i.pt,html body :is(#main .b2c,#sheetbox) .b2lg i.pt,html body #main .b2c .b2dots i.pt{background:#447382!important;color:#fff!important}
+html body :is(#main,#sheetbox) .g137c button i.me{background:#c9a882;color:#1f1813!important}
+html body :is(#main,#sheetbox) .g137c button:disabled i.pt,html body :is(#main,#sheetbox) .g137c button:disabled i.me{opacity:.4}
+html body :is(#main,#sheetbox) .g137c button i.t{box-shadow:inset 0 0 0 1.5px #6f4a2f}
+html body :is(#main,#sheetbox) .g137c button i.t.pt,html body :is(#main,#sheetbox) .g137c button i.t.me{box-shadow:0 0 0 1.5px #fff,0 0 0 3px #6f4a2f}
+html body :is(#main,#sheetbox) .g137c button i{position:relative;z-index:1}
+html body :is(#main,#sheetbox) .g137c button.in::before{content:"";position:absolute;inset:4px 0;background:#f1e6d8}
+html body :is(#main,#sheetbox) .g137c button.in.a::before{left:calc(50% - 18px);border-radius:18px 0 0 18px}html body :is(#main,#sheetbox) .g137c button.in.z::before{right:calc(50% - 18px);border-radius:0 18px 18px 0}html body :is(#main,#sheetbox) .g137c button.in.a.z::before{border-radius:18px}
+html body :is(#main,#sheetbox) .g137c button.in.a i,html body :is(#main,#sheetbox) .g137c button.in.z i{box-shadow:0 0 0 2px #fff,0 0 0 4px #6f4a2f}
+html body #main .b2c .btn.sub.g137go{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;border:1.5px solid #cdb79e!important;border-radius:12px!important;background:#fff!important;color:#6f4a2f!important;font-size:16px!important;font-weight:800!important}
+html body #sheetbox .g137k{display:flex;justify-content:center;margin:0 0 6px}html body #sheetbox .g137k .g137m{margin:0;gap:12px}
+html body #sheetbox .g137c{margin-bottom:2px}
+/* 14 유산소 — 한 번 본 그래프 · 열려 있던 창은 다시 안 움직임 */
+html body .czbox.g9 .g30ring.still .fg{animation:none!important;stroke-dashoffset:0!important}
+html body .czbox.g9 .g9det.g30sheet.still{animation:none!important}
+html body #main .czlk{font-size:13px!important;line-height:1.35;margin:0 0 8px!important}html body #main .czlk.no{color:#6f4a2f!important;font-weight:800!important}
+html body #main .czrow.cal{display:flex!important;gap:10px!important;grid-template-columns:none!important}html body #main .czrow.cal .v,html body #main .czrow.cal .v input{color:#447382!important}      /* 계산된 줄 = 다른 줄과 같은 배치(달력 모양 .cal 과 이름이 겹쳐 단추 · 숫자가 겹침) · 앱 청록 */
+html body #main .g9det .czrow{margin:0 0 8px!important}html body #main .czrow .k{flex:0 0 62px}html body #main .czrow .v{min-width:0}
+html body .czbox.g9 .g9det.g30sheet{max-height:92vh!important}
+@media (max-width:380px){html body #main .czrow .v input{width:74px!important}}
+/* 11 피드백 남기기 창 */
+html body #sheetbox .btn.main.g136u{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:2px;height:auto!important;min-height:60px!important;padding:10px 16px!important}
+html body #sheetbox .btn.main.g136u small{display:block!important;margin:0!important;font-size:13px!important;font-weight:600!important;color:#f4ece3!important;opacity:1!important}
+html body #sheetbox .g136l{display:flex;flex-direction:column;gap:8px}
+html body #sheetbox .g136x{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px 8px 8px;border:1.5px solid #cdb79e;border-radius:16px;background:#fff;font:inherit;text-align:left;cursor:pointer}
+html body #sheetbox .g136x:active{transform:scale(.98);background:#fbf6ef}
+html body #sheetbox .g136x u{flex:none;width:46px;height:46px;border-radius:10px;background:#fff;overflow:hidden;text-decoration:none;display:grid;place-items:center}
+html body #sheetbox .g136x u>*{width:100%!important;height:100%!important;object-fit:contain;margin:0!important}
+html body #sheetbox .g136x span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body #sheetbox .g136x b{font-size:15px;font-weight:700;color:#1f1813;line-height:1.3}
+html body #sheetbox .g136x small{font-size:13px;font-weight:600;color:#837666}html body #sheetbox .g136x.ok small{color:#6f4a2f}
+html body #sheetbox .g136x em{flex:none;font-style:normal;font-size:14px;font-weight:700;color:#6f4a2f}
+/* 1 회원 화면 윗줄 — 이름이 「조…」 로 잘리지 않게(PC 앱 창 포함) : 로고를 빼고 「최근 n회」 는 한 줄 */
+@media (max-width:620px){html body #top:has(.favbtn):has(.back,[data-act="back"]) .logo{display:none!important}}
+html body #top:has(.favbtn) .sub{white-space:nowrap!important;flex:none!important}
+/* 3 루틴 카드 — 어떤 카드든 누르면 같은 강조(직전에 한 흐린 카드 · 지정 · 추천 모두) */
+html body #main .card.rowc.g25.g37up{opacity:1!important;background:#fff!important;border:1.5px solid #d8c3a8!important;box-shadow:0 14px 30px -14px rgba(70,45,25,.35)!important;transform:scale(1.03)!important}
+html body #main .card.rowc.g25.g37up *{opacity:1!important}
+/* 4 운동 화면 몸 그림 (끝 화면 · 지난 기록과 같은 그림) */
+html body #main .bwrap.g136b{margin:0 0 14px!important}html body #main .g136b .b2d{display:block;width:100%;max-width:210px;aspect-ratio:1/1;object-fit:contain;margin:0 auto;border-radius:16px;background:#fff}
+/* 5 하는 법 — 다른 카드와 같은 여백 · 가운데 */
+html body #sheetbox .g99card.g99how{padding:0 18px!important}
+html body #sheetbox .g99card.g99how summary{justify-content:center!important;gap:10px!important;min-height:52px!important;font-size:16px!important;font-weight:700!important;color:#6f4a2f!important}
+html body #sheetbox .g99card.g99how summary::after{margin:0!important}
+html body #sheetbox .g99card.g99how p{margin:0 0 16px!important}
+/* 6 피드백 — 누를 줄 = 흰 카드 + 브라운 테 + 보기 ∨ / 펼쳐 놓은 것 = 옅은 바탕(누르는 것 아님) */
+html body #sheetbox .g99h small{margin-left:0!important}
+html body #sheetbox .g99fl .g99fi{background:#f6f1ea!important;border:0!important}
+html body #sheetbox .g99fc.g136f{background:#fff!important;border:1.5px solid #cdb79e!important;border-radius:16px!important;padding:10px 14px 10px 10px!important;gap:12px!important;min-height:64px!important;box-shadow:0 6px 14px -10px rgba(70,45,25,.35)!important}
+html body #sheetbox .g99fc.g136f:active{transform:scale(.98);background:#fbf6ef!important}
+html body #sheetbox .g136f u{flex:none;position:relative;width:44px;height:44px;border-radius:10px;background:#e8ddd0 center/cover no-repeat;text-decoration:none}
+html body #sheetbox .g136f u.v::after{content:"";position:absolute;left:17px;top:14px;border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+html body #sheetbox .g136f .t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;white-space:normal;padding-left:4px}
+html body #sheetbox .g136f .t b{font-size:15px;font-weight:700;color:#1f1813;display:flex;align-items:center;gap:6px}
+html body #sheetbox .g136f.new .t b::after{content:"";width:8px;height:8px;border-radius:50%;background:#6f4a2f}
+html body #sheetbox .g136f .t small{font-size:14px;font-weight:600;color:#5d5249;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #sheetbox .g136f em{display:flex;align-items:center;gap:8px;font-size:14px!important;font-weight:700!important;color:#6f4a2f!important}
+html body #sheetbox .g136f em i{display:block;width:7px;height:7px;border:solid #6f4a2f;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+/* 8 돌아가기 = 보조 단추 한 벌 */
+html body #main .btn.sub.g136r[data-act^="resume:"]{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:52px!important;min-height:52px!important;padding:0 16px!important;border:1.5px solid #cdb79e!important;border-radius:12px!important;background:#fff!important;color:#6f4a2f!important;font-size:16px!important;font-weight:800!important;text-decoration:none!important;box-shadow:none!important}
+/* 10 프로필 수정 = 보조 단추 한 벌 */
+html body #main .g20edit{height:52px!important;min-height:52px!important;padding:0 16px!important;border:1.5px solid #cdb79e!important;border-radius:12px!important;background:#fff!important;color:#6f4a2f!important;font-size:16px!important;font-weight:800!important}
+/* 2 몸무게 · 몸 정보 */
+html body #sheetbox .g136w{flex:none;margin-left:auto;min-width:56px;height:40px;border:1.5px solid #cdb79e;border-radius:999px;background:#fff;color:#6f4a2f;font:inherit;font-size:14px;font-weight:700;padding:0 14px}
+html body #sheetbox .g124ib.has{gap:12px!important}
+html body #sheetbox .g124w.g136t>button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;min-height:68px;padding:8px 14px;border:1.5px solid #cdb79e;border-radius:14px;background:#fff;font:inherit;text-align:left;box-sizing:border-box;min-width:0}
+html body #sheetbox .g124w.g136t>button small{color:#6f4a2f}html body #sheetbox .g124w.g136t>button b{color:#1f1813}html body #sheetbox .g124w.g136t>button em{font-style:normal;font-size:14px;font-weight:600;margin-left:2px}
+html body #sheetbox .g124o.g136s{margin-bottom:12px}
+html body #sheetbox .g136d.one{grid-template-columns:1fr!important}html body #sheetbox .g136d>button.on{border-color:#6f4a2f!important;box-shadow:inset 0 0 0 1px #6f4a2f}
+</style>
 </body>
 </html>
