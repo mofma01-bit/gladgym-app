@@ -6119,7 +6119,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '612';
+const BUILD = '613';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6470,7 +6470,7 @@ async function boot(){
   D.rm = (rms||[]).map(r => { const [ex,va] = splitV(r.variant_id);
     return { id:r.id, mid:r.member_id, ex, va, kg:Number(r.kg||0), reps:Number(r.reps||1), kind:r.kind||'추정', date:r.on_date, wid:r.workout_id||'', by:r.by||'' }; });
 
-  EX = exs.map(e => ({ id:e.id, n:e.name, p:e.part, e:e.equip, aliases: Array.isArray(e.aliases) ? e.aliases : [], cardio: e.cardio ? 1 : 0, owner:e.owner||'', media: Array.isArray(e.media) ? e.media : [],
+  EX = exs.filter(e => e.id !== 'memo').map(e => ({ id:e.id, n:e.name, p:e.part, e:e.equip, aliases: Array.isArray(e.aliases) ? e.aliases : [], cardio: e.cardio ? 1 : 0, owner:e.owner||'', media: Array.isArray(e.media) ? e.media : [],
     vars: vrs.filter(v => v.ex_id === e.id).map(v => ({ k:v.vkey, n:v.name||'', desc:v.descr||'', demo: v.demo?1:0, du: v.demo_url||'' })) }));
   const 회원꼴 = m => ({ id:m.id, n:m.name, tr:m.trainer, p4:m.phone4||'', reg:(m.reg_kind||'').trim(),      /* p4 = 전화 뒷 4자리 — 회원 추가 때 「이미 있음」을 가린다 */
     /* 동의 칸 — 설계서\8단계_SQL_동의칸.sql (없으면 undefined 로 들어와 「미동의」로 본다) */
@@ -7998,6 +7998,11 @@ function 표종목몸(nm){ const 후보 = 표종목후보(nm), 같은 = 후보.s
   return { 같은, html: `<div class="tpk-hint">${후보.length ? (같은 ? '같은 이름 종목이 있어요 · 아래에서 선택해 주세요' + (S.who === 'tr' ? '<br>다른 동작이면 이름 뒤에 괄호 · 예) ' + esc(nm) + '(원암)' : '') : '연관 종목 · 선택하면 그림 · 지난 기록이 이어져요') : '목록에 「' + esc(nm) + '」과 비슷한 종목이 없어요'}</div>
     <div class="tpk-list">${후보.map(({ e, 점 }) => { const last = lastSet(e.id);
       return `<button class="mrow2 tpk-r" data-act="alpick:pick:${e.id}">${카드그림(e)}<span class="mt"><b>${esc(e.n)}</b><small>${점 === 0 ? '<i class="tpk-tag">같은 이름</i> ' : 점 === 1 ? '<i class="tpk-tag">「' + esc(nm) + '」 = 다른 이름</i> ' : ''}${esc([e.p, e.e].filter(Boolean).join(' · '))}${last ? ' · 지난번 ' + esc(setTxt(e.id, last)) : ''}</small></span><em class="pkadd">›</em></button>`; }).join('')}</div>` }; }
+function 표에바로(nm){ nm = String(nm || '').trim().replace(/:/g, '·').slice(0, 24); if(!nm || !live()) return;
+  const 같 = 표종목후보(nm).find(o => o.점 === 0), 누 = a => { const b = document.createElement('button'); b.setAttribute('data-act', a); b.style.display = 'none'; document.body.appendChild(b); b.click(); b.remove(); };
+  if(같){ 누('add:' + 같.e.id + ':' + ((vars(같.e.id)[0] || {}).k || 'a')); return; }
+  if(S.who !== 'tr' || 표종목후보(nm).some(o => o.점 === 1)){ 표에종목(nm); return; }      /* 별칭으로만 맞으면 묻는다(그 종목 「다른 이름」 맨 위) */
+  S.별칭물음 = { nm, 처음:nm, q:'', id:null }; 누('alpick:new'); }
 function 표에종목(nm){ nm = String(nm || '').trim().replace(/:/g, '·').slice(0, 24); if(!nm || !live()) return;
   const tr = S.who === 'tr'; S.별칭물음 = { nm, 처음:nm, q:'', id:null };
   openSheet(() => { const o = S.별칭물음 || { nm, q:'' }, 몸 = 표종목몸(o.nm);
@@ -8010,7 +8015,7 @@ document.addEventListener('input', ev => { const t = ev.target; if(!t || !t.data
   const 몸 = 표종목몸(o.nm), b = document.getElementById('tpkbody'), h = document.getElementById('tpknm'), a = document.getElementById('tpkadd');
   if(b) b.innerHTML = 몸.html; if(h) h.textContent = o.nm;
   if(a){ a.classList.toggle('off', 몸.같은); a.setAttribute('data-act', 몸.같은 ? 'alpick:same' : 'alpick:new'); } });
-document.addEventListener('keydown', ev => { const t = ev.target; if(!t || !t.classList || !t.classList.contains('plnewin') || ev.isComposing) return; if(ev.key === 'Enter'){ ev.preventDefault(); const v = t.value; t.value = ''; t.blur(); 표에종목(v); } });
+document.addEventListener('keydown', ev => { const t = ev.target; if(!t || !t.classList || !t.classList.contains('plnewin') || ev.isComposing) return; if(ev.key === 'Enter'){ ev.preventDefault(); const v = t.value; t.value = ''; t.blur(); 표에바로(v); } });
 document.addEventListener('focusout', ev => { const t = ev.target; if(t && t.classList && t.classList.contains('plnewin') && t.value.trim()){ const v = t.value; t.value = ''; 표에종목(v); } });
 document.addEventListener('input', ev => { const f = ev.target.closest && ev.target.closest('[data-bkq]'); if(!f || !S.bulk) return; const j = +f.dataset.bkq, r = S.bulk.rows[j]; if(!r) return; r.nm = f.value;
   if(String(r.nm).trim() && r.k){ r.k = ''; const 줄 = f.closest('.vu-row'); if(줄) 줄.querySelectorAll('.vu-c button.on').forEach(x => x.classList.remove('on')); }      /* 직접 쓰면 그 이름으로 — 칩 해제 */
@@ -9888,8 +9893,9 @@ function adoptLive(mid){
   if(D.live.items.every(it=>it.locked)) D.live.cur = D.live.items.length-1;
   save(); return true;
 }
+async function 메모칸(it){ if(!it || !isMemo(it.ex) || !it.va) return; try{ await spost('variants', [{ id:VID('memo', it.va), ex_id:'memo', vkey:String(it.va), name:String(it.va), descr:'', demo:false, sort:0 }], { on:'id' }); }catch(e){ console.warn('메모 칸', e); } }      /* 메모 칸이 없으면 수업 줄 · 피드백이 외래 키로 거절된다 (12/02) */
 async function svNewItem(i){
-  const w=D.live; if(!w) return; const it=w.items[i]; if(!it || it._id) return;
+  const w=D.live; if(!w) return; const it=w.items[i]; if(!it || it._id) return; await 메모칸(it);
   const back = await sv(spost('workout_items',
     [{ workout_id:w.id, sort:i, variant_id:VID(it.ex,it.va), sec:0, locked:false }], {ret:true}), '종목 추가');
   if(back && back[0]) it._id = back[0].id;
@@ -10342,7 +10348,7 @@ const 줄아래 = it => { const m = String(it.memo || '').trim();
   return m ? `<small><i>${esc(m.length > 18 ? m.slice(0, 18) + '…' : m)}</i></small>` : ''; };
 /* 칸을 누르면 — 숫자판(그 종목 · 그 세트 · 무게/횟수). 빈 칸은 바로 다음 세트만(건너뛰지 않게) */
 function 플래너자판(i, j, f){ const w = live(), it = w && w.items[i]; if(!it) return;
-  j = Math.min(j, it.sets.length); const x = it.sets[j];
+  const x = it.sets[j];      /* 누른 빈 칸 그대로 (12/02 · 전엔 다음 세트 칸으로 당겨져 무게 → 횟수로 건너뜀) */
   w.cur = i; S.wsel = null;
   자판 = { f, i: j, it: i, v: x ? String(f === 'kg' ? kgfmt(x.kg) : (x.reps || '')) : '', 새로: true, 빈: !x || (f === 'reps' && !(x.reps > 0)) };
   render(); 자판그리기(); }
@@ -10837,12 +10843,15 @@ function 칸이동(k){ const 줄들 = [...document.querySelectorAll('.pltb .plr'
   let b = null; if(k === 'ArrowRight') b = 줄들[ri][ci + 1] || (줄들[ri + 1] || [])[0]; else if(k === 'ArrowLeft') b = 줄들[ri][ci - 1] || (줄들[ri - 1] || []).slice(-1)[0];
   else { const 다 = 줄들[ri + (k === 'ArrowDown' ? 1 : -1)]; if(다) b = 다[Math.min(ci, 다.length - 1)]; }
   if(b) b.click(); }
+function 빈세트걷기(it){ while(it.sets.length > 1){ const z = it.sets[it.sets.length - 1]; if(+z.kg || +z.reps) break; it.sets.pop(); } if(it.sets.length === 1 && !+it.sets[0].kg && !+it.sets[0].reps) it.sets[0].done = false; }      /* 끝에 남은 빈 세트는 치운다 (12/02) */
+function 자판비우기(){ if(!자판) return; const w = live(), it = w && w.items[자판.it != null ? 자판.it : w.cur], st = it && it.sets[자판.i]; if(!st) return;
+  if(자판.f === 'kg') st.kg = 0; else { st.reps = 0; st.done = false; } 빈세트걷기(it); 자판 = { ...자판, v:'', 새로:true }; save(); render(); }      /* Delete = 그 칸 비우기 (12/02 데스크 요청) */
 function 자판넣기(){ if(!자판) return; const w = live(), 판 = 자판.it != null, cur = w && w.items[판 ? 자판.it : w.cur]; let st = cur && cur.sets[자판.i];
   const n = parseFloat(String(자판.v).replace(/[^0-9.]/g, '')); if(isNaN(n)) return;
-  if(!st){ if(!판 || 자판.i !== cur.sets.length) return; const 앞 = cur.sets[cur.sets.length - 1]; st = { kg: 앞 ? 앞.kg : 0, reps: 0, done:false }; cur.sets.push(st); }      /* 플래너 빈 칸 = 다음 세트 */
-  if(자판.f === 'kg'){ const 위 = 경사최대(cur.ex) || 9999; st.kg = Math.min(위, Math.max(0, Math.round(n * 10) / 10)); } else st.reps = Math.max(1, Math.round(n));
+  if(!st){ if(!판 || 자판.i > cur.sets.length + 12) return; while(cur.sets.length <= 자판.i){ const 앞 = cur.sets[cur.sets.length - 1]; cur.sets.push({ kg: 앞 ? 앞.kg : 0, reps: 0, done:false }); } st = cur.sets[자판.i]; }      /* 플래너 빈 칸 = 다음 세트 */
+  if(자판.f === 'kg'){ const 위 = 경사최대(cur.ex) || 9999; st.kg = Math.min(위, Math.max(0, Math.round(n * 10) / 10)); } else st.reps = 판 ? Math.max(0, Math.round(n)) : Math.max(1, Math.round(n));
   if(판){ st.done = (st.reps || 0) > 0;
-    if(자판.빈 && 자판.f === 'reps' && st.reps > 0 && w.kind !== '수업' && S.who !== 'tr'){ 자판.빈 = false; 쉼자동(cur); } }      /* 휴식 = 빈 칸에 횟수를 넣었을 때만 (2026-10-23 대표 플래너 결정 p1) */
+    if(자판.빈 && 자판.f === 'reps' && st.reps > 0 && w.kind !== '수업' && S.who !== 'tr'){ 자판.빈 = false; 쉼자동(cur); } 빈세트걷기(cur); }      /* 휴식 = 빈 칸에 횟수를 넣었을 때만 (2026-10-23 대표 플래너 결정 p1) */
   save(); }
 function sheetFinish(){
   const w=live(); if(!w) return;
@@ -16468,11 +16477,12 @@ function 지난기록한장(w, o){ o = o || {}; const 요 = '일월화수목금�
     + (o.tr && (w.kind || '') === '수업' ? `<button class="mu-go sm" data-act="bulkopen:${w.id}"><span class="e">📤</span><span>이 수업 피드백 몰아서 올리기</span></button>` : '')
     + (o.start ? `<button class="btn main sm tlgo" data-act="again:${w.id}">이 기록으로 시작</button>${회원수정가능(w) ? '' : `<div class="tlwho">${회원수정막힘(w)}</div>`}` : '')      /* 「기록 수정」은 카드 머리 「리포트 ›」 옆으로 올림 — 펼치자마자 보이게 (2026-11-24 23:3x 대표) */
     + (o.pick ? `<button class="btn main tlgo zjgo" data-act="${o.pick[0]}">${o.pick[1]}</button>` : '') + `</div>`; }
-function 지난기록카드(m, ws){ const 다 = ws.filter(x => 세트있나(x) || (x.date < TODAY && !(D.live && D.live.id === x.id))),      /* 빈 기록도 「기록 없음」 카드로 (2026-11-16) */ n = S.tmN && S.tmN.mid === m.id ? S.tmN.n : 5, 보 = 다.slice(0, n);
-  if(!다.length) return `<div class="tmlast none"><small>지난 기록</small><span>아직 기록이 없어요 · 수업을 기록하면 여기에 나와요</span></div>`;
+function 지난기록카드(m, ws){ const 모두 = ws.filter(x => 세트있나(x) || (x.date < TODAY && !(D.live && D.live.id === x.id))), 거 = S.tmF && S.tmF.mid === m.id ? S.tmF.k : '전체', 다 = 모두.filter(x => 거 === '전체' || (거 === 'PT') === (x.kind === '수업')),      /* 빈 기록도 「기록 없음」 카드로 (2026-11-16) */ n = S.tmN && S.tmN.mid === m.id ? S.tmN.n : 5, 보 = 다.slice(0, n);
+  if(!모두.length) return `<div class="tmlast none"><small>지난 기록</small><span>아직 기록이 없어요 · 수업을 기록하면 여기에 나와요</span></div>`;
+  const 거름 = `<div class="g144f">${['전체', 'PT', '개인운동'].map(k => `<button class="${거 === k ? 'on' : ''}" data-act="tmf:${m.id}:${k}">${k} <small>${k === '전체' ? 모두.length : 모두.filter(x => (k === 'PT') === (x.kind === '수업')).length}</small></button>`).join('')}</div>`;
   const 세트 = s => (s.kg ? kgfmt(s.kg) + 'kg × ' : '') + (s.reps || 0);
   const 카드 = w => 지난기록한장(w, { tr:true });
-  return `<span class="lbl">지난 기록</span><div class="tmrs">${보.map(카드).join('')}</div>`
+  return `<div class="g144h"><span class="lbl">지난 기록</span>${거름}</div>` + (보.length ? `<div class="tmrs">${보.map(카드).join('')}</div>` : `<div class="tmlast none"><span>${거} 기록이 없어요</span></div>`)
     + (다.length > 보.length ? `<button class="more5 tmmore" data-act="tmmore:${m.id}">${Math.min(5, 다.length - 보.length)}개 더 보기 <small>남은 ${다.length - 보.length}회</small> ⌄</button>` : ''); }      /* 「n개 더 보기」 = 데스크와 같은 말 (2026-11-04 대표) */
 /* 트레이너 회원 화면의 기록 한 줄 — 화면·전체 보기 창이 같이 쓴다 */
 const 기록줄 = w => 펼줄(w, `<button class="btn sub sm" data-act="tw:${w.id}">피드백 ›</button>`);      /* 펼치면 기록했던 화면 그대로 (2026-10-26 a3) */
@@ -16840,7 +16850,7 @@ async function 고침저장(wid){ const w = D.workouts.find(x => x.id === wid), 
   if(!await 물어('이대로 수정할까요?' + String.fromCharCode(10) + 바뀐.map(i => exName(w.items[i].ex, w.items[i].va)).join(' · '), '수정')) return;
   try{ for(const i of 바뀐){ const it = w.items[i], ss = o.its[i].sets, 전0 = 고침세트(it)[0] || {}, 시바 = (exOf(it.ex) || {}).cardio && ss.length === 1 && ((+전0.reps || 0) !== +ss[0].reps || (+전0.초 || 0) !== (+ss[0].초 || 0));
       if(시바){ it.sec = +ss[0].reps * 60 + (+ss[0].초 || 0); if(it._id) await sv(spatch('workout_items', 'id=eq.' + it._id, { sec: it.sec }), '운동 시간 저장'); }
-      if(!it._id && ss.length){ const back = await sv(spost('workout_items', [{ workout_id:w.id, sort:i, variant_id:VID(it.ex, it.va), sec:Math.round(it.sec || 0), locked:false }], { ret:true }), '종목 추가'); if(back && back[0]) it._id = back[0].id; }
+      if(!it._id && ss.length){ await 메모칸(it); const back = await sv(spost('workout_items', [{ workout_id:w.id, sort:i, variant_id:VID(it.ex, it.va), sec:Math.round(it.sec || 0), locked:false }], { ret:true }), '종목 추가'); if(back && back[0]) it._id = back[0].id; }
       if(!it._id){ it.sets = []; continue; }
       await sv(sdel('workout_sets', 'item_id=eq.' + it._id), '세트 정리');
       const rows = ss.map((x, k) => Object.assign({ item_id:it._id, sort:k, kg:x.kg == null ? null : x.kg, reps:x.reps == null ? null : x.reps, spd:x.spd == null ? null : x.spd, done:true },
@@ -18311,8 +18321,8 @@ document.addEventListener('click', async ev=>{
       if(!w) newLive('빈 운동', [], '개인운동');
       const last=lastSet(ex,va), 하던것 = live().items[live().cur];
       { const 유 = !!exOf(ex).cardio, 지들 = 유 ? null : 지난세트들(live().mid || S.mid, ex, va);      /* 플래너 — 지난 세트 전부 채운 채 · 처음이면 빈 칸 (2026-10-23) */
-        const sets = 유 ? [{kg:0, reps:last?last.reps:20, spd:(last&&last.spd)?last.spd:6.5, done:false}] : (지들 || []);
-        live().items.push({ ex, va, rest:60, locked:false, sec:0, startAt: live().startAt ? Date.now() : null, sets, base: 유 ? undefined : 바탕(sets) }); }
+        const sets = 유 ? [{kg:0, reps:last?last.reps:20, spd:(last&&last.spd)?last.spd:6.5, done:false}] : [];
+        live().items.push({ ex, va, rest:60, locked:false, sec:0, startAt: live().startAt ? Date.now() : null, sets, base: 유 ? undefined : 바탕(지들 || []) }); }
       /* 이미 하는 중이면 자리를 옮기지 않는다 — 담자마자 새 종목으로 튀면 하던 걸 놓친다 */
       /* ⛔ 다만 펼쳐져 있던 종목이 **이미 끝낸 것**이면 새 종목을 편다 — 다 마치고 하나 더 추가했는데 지난 종목이 펼쳐져 있었다 (2026-10-13 대표) */
       if(!live().begun || !하던것 || 하던것.locked){ live().cur = live().items.length-1; S.fold = false; S.wsel = null; }
@@ -19066,6 +19076,7 @@ document.addEventListener('click', async ev=>{
     case 'asgdirect': RN시작(false); if(S.rn){ S.rn.지정 = true; if(!S.rn.name) S.rn.name = dateTxt(TODAY) + ' 개인운동'; } render(); return;      /* 직접 추가해서 지정 — 저장하면 오늘 개인운동 */
     case 'raddpick': S.rcart = []; S.rsendTm = null; sheetRAdd(); return;
     case 'tmfold': S.tmOpen = !S.tmOpen; render(); return;
+    case 'tmf': S.tmF = { mid:rest[0], k:rest[1] }; S.tmN = null; render(); return;      /* 지난 기록 거름 (12/02 대표) */
     case 'tmmore': S.tmN = { mid:rest[0], n:((S.tmN && S.tmN.mid === rest[0]) ? S.tmN.n : 5) + 5 }; render(); return;      /* 지난 기록 5개씩 더 (2026-11-03) */      /* 회원 자료 접기 · 펼치기 (2026-11-03) */
     case 'rtpick': S.tmid = rest[0]; 루틴표보내기창(rest[0]); return;      /* 루틴표 지정하기 = 웨이트 루틴표 (스트레칭은 루틴에 묶는 준비운동 · 2026-11-10) */
     case 'rtsend': S.tmid = rest[0]; 루틴표보내기창(rest[0]); return;      /* 웨이트 = 루틴표 단위 (2026-11-03 19:38 시안 확정 · 루틴 낱개 보내기는 「루틴 추가하기」 · 개인운동 지정) */
@@ -19237,7 +19248,7 @@ async function finish(){
     if(피.length){ try{ await 몰아기록에넣기({ wid:w.id }, [...new Set(피.map(c => c.ex + '|' + (c.va || '')))]); }catch(e){ console.warn('마침 — 피드백 종목 추가', e); } done = w.items.filter(it => it.sets.some(s => s.done)); } }
   /* 플래너 「트레이너 메모」 — 그 수업 번호에 붙는 피드백 한 줄로 (회원 피드백 · 리포트에 같이) · 2026-10-23 대표 시안2 「하단에 트레이너 메모」 */
   if(done.length && (w.trmemo || '').trim() && w.kind === '수업'){ const cid = 'c' + Date.now(), mid = w.mid, 몸 = w.trmemo.trim().slice(0, 1000);
-    try{ await spost('comments', [{ id:cid, member_id:mid, variant_id:VID('memo', '트레이너 메모'), trainer:TRAINER, body:몸, pics:0, vids:0, workout_id:w.id }]);
+    try{ await 메모칸({ ex:'memo', va:'트레이너 메모' }); await spost('comments', [{ id:cid, member_id:mid, variant_id:VID('memo', '트레이너 메모'), trainer:TRAINER, body:몸, pics:0, vids:0, workout_id:w.id }]);
       D.cm.unshift({ id:cid, mid, ex:'memo', va:'트레이너 메모', tr:TRAINER, at:'방금', tx:몸, pics:0, vids:0, read:false, ts:new Date().toISOString(), media:[], wid:w.id }); w.trmemo = ''; }
     catch(e){ console.warn('트레이너 메모 저장 실패', e); setTimeout(() => 이동안내('트레이너 메모를 저장하지 못했어요', '피드백에서 다시 남길 수 있어요', '피드백으로 이동', 'go:t_feed'), 400); } }
   if(!done.length){
@@ -19573,6 +19584,9 @@ html body #sheetbox .g142p{display:grid;grid-template-columns:repeat(4,1fr);gap:
 html body #sheetbox .g142t{margin:10px 0 12px;text-align:center;font-size:13px;font-weight:600;color:#837666}html body #sheetbox .g142t.no{color:#6f4a2f;font-weight:800}
 html body #sheetbox .btn.main.g142s{height:52px!important;border-radius:12px!important;background:#447382!important;font-size:16px!important;font-weight:800!important}
 html body #sheetbox .g142x{display:block;margin:8px auto 0;min-height:40px;padding:8px 12px;border:0;background:none;color:#5d5249;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+html body .g144h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}html body .g144h .lbl{margin-right:auto}
+html body .g144f{display:flex;gap:6px}html body .g144f button{height:36px;padding:0 14px;border:1.5px solid #cdb79e;border-radius:999px;background:#fff;color:#6f4a2f;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
+html body .g144f button small,html body #main .g144f button small,html body #sheetbox .g144f button small{font-size:13px;font-weight:600;color:#9a8d7e;margin-left:2px}html body .g144f button.on{background:#6f4a2f;border-color:#6f4a2f;color:#fff}html body .g144f button.on small,html body #main .g144f button.on small,html body #sheetbox .g144f button.on small{color:#f4ece3!important}
 @media (max-height:700px){html body .g140 .g9big{font-size:60px}html body .g140 .g9sec{padding:8px 2px 12px}html body .g140 .g9cells>div{padding-top:8px;padding-bottom:8px}html body .g140 .g9cells b{font-size:26px}html body .g140 .g9ctl{padding:10px 0 4px}html body .g140 .g9rb{width:68px;height:68px}}
 .g9rb{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--g9);box-shadow:0 8px 24px rgba(65,41,33,.08)}.g9rb:active{transform:scale(.95)}.g9rb svg{width:30px;height:30px;fill:var(--g9i)}
 .g9rb.g{background:#ffffff;box-shadow:none}.g9rb.g svg{fill:#1f1813}.g9rl{text-align:center;font-size:13px;color:#837666;font-weight:700;margin-top:8px}
@@ -22560,7 +22574,7 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
   const 칸줄들 = p => { const 줄들 = [];
     document.querySelectorAll(p ? '#sheetbox [data-act^="g48k:"]' : '#main .pltb [data-act^="plk:"]').forEach(el => { const 줄 = el.closest('.plr'); if(!줄 || !el.getClientRects().length) return;
       const [, i, j, f] = el.dataset.act.split(':'); if(p && 유산소인가G(+i)) return;
-      const 수 = ((p ? 고침창.its[+i] : (live() || { items:[] }).items[+i]) || { sets:[] }).sets.length; if(+j >= Math.max(1, 수)) return;
+      const 수 = ((p ? 고침창.its[+i] : (live() || { items:[] }).items[+i]) || { sets:[] }).sets.length; if(p && +j >= Math.max(1, 수)) return;
       let z = 줄들[줄들.length - 1]; if(!z || z.el !== 줄){ z = { el:줄, cs:[] }; 줄들.push(z); } z.cs.push({ el, j:+j, f }); });
     return 줄들; };
   const 지금칸 = p => p ? (편판 && document.querySelector(`#sheetbox [data-act="g48k:${편판.i}:${편판.j}:${편판.f}"]`)) : (자판 && 자판.it != null && document.querySelector(`#main [data-act="plk:${자판.it}:${자판.i}:${자판.f}"]`));
@@ -22613,6 +22627,7 @@ function g118하던(){ const w = liveOf(S.mid); if(!w){ go('workout'); return; }
     const p = el.dataset.g48 ? 'g48' : '', 지금 = p ? 편판 : 자판; if(!지금) return;
     const 누름 = a => { const b = el.querySelector(`[data-act="${a}"]`); if(b) b.click(); };
     const c = e.code || '', k = /^Numpad[0-9]$/.test(c) ? c.slice(-1) : c === 'NumpadDecimal' ? '.' : c === 'NumpadEnter' ? 'Enter' : e.key;
+    if(k === 'Delete'){ e.preventDefault(); e.stopImmediatePropagation(); if(p){ const x = 고침창.its[편판.i].sets[편판.j]; if(x) x[편판.f] = null; 편판 = { ...편판, v:'', 새로:true }; 편다시(); } else { 자판비우기(); 자판그리기(); } return; }
     if(/^[0-9]$/.test(k) || k === '.' || k === ',' || k === 'Backspace'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(k === 'Backspace' ? p + 'kpbs' : p + 'kpk:' + (k === ',' ? '.' : k)); return; }
     /* 11/29 12:30 대표 「엔터는 완료 눌리고 숫자판 닫힘 · 방향키로 자유 이동 · 무게와 횟수는 탭키로」 */
     if(k === 'Enter'){ e.preventDefault(); e.stopImmediatePropagation(); 누름(p + 'kpok'); return; }      /* 엔터 = 완료 (친 값 기록 + 숫자판 닫힘) */
