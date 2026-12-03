@@ -6119,7 +6119,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '613';
+const BUILD = '617';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6393,7 +6393,7 @@ async function 댓글첨부받기(rows){ const ids = (rows || []).filter(c => (+
 function mapCm(rows){
   return rows.map(c => { const [ex,va] = splitV(c.variant_id);
     return { id:c.id, mid:c.member_id, ex, va, tr:c.trainer, at:agoTxt(c.created_at),
-      tx:c.body, pics:c.pics, vids:c.vids, read: !!c.read_at, ts:c.created_at, wid:c.workout_id || null,
+      tx:c.body, pics:c.pics, vids:c.vids, read: !!c.read_at, ts:c.created_at, wid:c.workout_id || null, re:c.reply_to || null, ed:c.edited_at || null,
       media: CMEDIA.filter(m => m.comment_id === c.id).sort((a,b) => (a.id||0) - (b.id||0))
                    .map(m => ({ kind:m.kind, path:m.path })) }; });
 }
@@ -7876,14 +7876,14 @@ function 첨부고르기(종, K, 찍기){
   inp.click();
 }
 /* 피드백 보내기 알맹이 — 종목 창 · 몰아서 올리기 (2026-11-03) · 파일부터 올리고 그 차례대로 */
-async function 피드백보내기(mid, ex, va, tx, 파일, wid){ const K = ex + '|' + va, cid = 'c' + Date.now() + Math.floor(Math.random() * 1000), 사진 = 파일.filter(x => x.kind === 'photo'), 영상 = 파일.filter(x => x.kind === 'video');
+async function 피드백보내기(mid, ex, va, tx, 파일, wid, re){ const K = ex + '|' + va, cid = 'c' + Date.now() + Math.floor(Math.random() * 1000), 사진 = 파일.filter(x => x.kind === 'photo'), 영상 = 파일.filter(x => x.kind === 'video');
   const 몸 = tx || (영상.length ? '영상 보고 자세 확인해 보세요' : '사진 보고 확인해 보세요'), 올린것 = [], 다 = 파일.length;
   for(let i = 0; i < 파일.length; i++){ const x = 파일[i], path = `cm/${mid}/${cid}_${i}.${x.ext}`; toast('올리는 중 ' + (i + 1) + '/' + 다);
     const 들어간 = await 파일올리기(path, x.blob, x.kind === 'photo' ? 'image/jpeg' : (x.ext === 'webm' ? 'video/webm' : 'video/mp4'), mid); 올린것.push({ kind:x.kind, path:들어간 }); }
-  await spost('comments', [{ id:cid, member_id:mid, variant_id:VID(ex, va), trainer:TRAINER, body:몸, pics:사진.length, vids:영상.length, workout_id: wid || null }]);
+  await spost('comments', [{ id:cid, member_id:mid, variant_id:VID(ex, va), trainer:TRAINER, body:몸, pics:사진.length, vids:영상.length, workout_id: wid || null, ...(re ? { reply_to:re } : {}) }]);
   if(올린것.length) await spost('comment_media', 올린것.map(m => ({ comment_id:cid, kind:m.kind, path:m.path })));
   CMEDIA = 올린것.map(m => ({ comment_id:cid, kind:m.kind, path:m.path })).concat(CMEDIA);
-  D.cm.unshift({ id:cid, mid, ex, va, tr:TRAINER, at:'방금', tx:몸, pics:사진.length, vids:영상.length, read:false, ts:new Date().toISOString(), media:올린것, wid: wid || null });
+  D.cm.unshift({ id:cid, mid, ex, va, tr:TRAINER, at:'방금', tx:몸, pics:사진.length, vids:영상.length, read:false, ts:new Date().toISOString(), media:올린것, wid: wid || null, re: re || null });
   if(S.att) delete S.att[K]; if(S.draft) delete S.draft['cm:' + K];
   const open = askOf(mid, ex, va); if(open.length){ open.forEach(a => a.done = true); sv(spatch('asks', 'id=in.(' + open.map(a => a.id).join(',') + ')', { done_at: new Date().toISOString() }), '요청 처리'); }
   return cid; }
@@ -11509,6 +11509,7 @@ function 플래너표(w){      /* 무게/반복수 표 + 유산소 — 플래너
   return `${근.length ? `<div class="pltb"><div class="plr plh"><span class="pln">운동 명칭</span><div class="plcs${표n > 4 ? ' wide' : ''}"><div class="plg" style="--n:${표n}"><span class="plhh" style="grid-column:span ${표n}">무게(kg)</span><span class="plhh r1" style="grid-column:span ${표n}">반복수</span></div></div></div>${근.map(행).join('')}</div>` : ''}
     ${유.length ? `<div class="pltb plcard"><div class="plr plca plh${경칸 ? ' g3' : ''}"><span class="pln">유산소</span><span>시간</span><span>속도</span>${경칸 ? '<span>경사</span>' : ''}</div>${유.map(유행).join('')}</div>` : ''}`; }
 function 플래너장(w){
+  피드백예약(w.mid);      /* 트레이너는 센터 전체 최근 300개만 받아 옛 수업 메모가 안 보였다 — 펼치면 그 회원 피드백 · 메모를 다 받는다 (12/03 대표 「기존에 있던 트레이너 메모가 작동을 안 해」 A086) */
   const 메모 = (D.cm || []).filter(c => c.wid === w.id && c.ex === 'memo').map(c => c.tx).filter(Boolean);
   return `<div class="plsheet"><div class="pl-hd"><b>${dateTxt(w.date)}</b><span class="k">${w.kind === '수업' ? '수업' : '개인운동'}</span><button class="pl-rp" data-act="rpt:${w.id}">리포트 ›</button></div>
     ${몸판묶음(w)}
@@ -11817,14 +11818,60 @@ function 피드백몸(){ const F = S.fx, tr = S.who === 'tr', mid = tr ? subj() 
     const 열 = F.열[k] !== undefined ? F.열[k] : !!q, n새 = tr ? 트.filter(o => !o.c.read).length : 트.filter(o => 새.has(o.c.id)).length;
     const 첫 = (q && L.map(o => 피문장(o.tx).find(x => 정규(x).includes(정규(q)))).find(Boolean)) || 피문장(L[0].tx)[0] || '';
     return `<div class="fx-card${열 ? ' open' : ''}"><button class="fx-hd" data-act="fxo:${열 ? 1 : 0}:${esc(k)}"><span class="pic">${카드그림(e)}</span><span class="mt"><b>${피칠(exName(L[0].ex, L[0].va), q)}${n새 ? `<u>${tr ? '안 읽음' : 'new'} ${n새}</u>` : ''}${요.length ? `<u>요청 ${요.length}</u>` : ''}</b><small>${esc(e.p || '')} · 피드백 ${트.length} · 최근 ${날(L[0])}</small>${열 ? '' : `<span class="pv">${피칠(첫, q)}</span>`}</span><em>⌄</em></button>
-      ${열 ? `<div class="fx-list">${L.map(o => { const 줄 = 피문장(o.tx), 갈 = o.k === 't' && o.c.wid ? 'rec:' + o.c.wid : 'exd:' + o.ex + ':' + o.va;
-        return `<div class="fx-it${o.k === 'm' ? ' ask' : ''}"><div class="when">${날(o)} · ${o.k === 't' ? esc((o.c.tr || '').trim()) + ' 트레이너' : '회원 요청'}${o.k === 't' && (tr ? !o.c.read : 새.has(o.c.id)) ? ` · <span class="nw">${tr ? '안 읽음' : '새 글'}</span>` : ''}</div><p class="k1">${피칠(줄[0] || (o.k === 'm' ? '이 종목 봐 주세요' : ''), q)}</p>${줄.slice(1).map(x => `<p class="k2">${피칠(x, q)}</p>`).join('')}${o.k === 't' ? g12자료(o.c) : `<button class="go" data-act="${갈}">종목 보기 ›</button>`}</div>`; }).join('')}</div><button class="fx-fold" data-act="fxo:1:${esc(k)}">접기 ⌃</button>` : ''}</div>`; }).join('') }; }
+      ${열 ? `<div class="fx-list">${피뿌리들(L).map(o => { const 줄 = 피문장(o.tx), 갈 = o.k === 't' ? 'fxm:' + o.c.id : 'exd:' + o.ex + ':' + o.va;      /* 615 */
+        return `<div class="fx-it${o.k === 'm' ? ' ask' : ''}"><div class="when">${날(o)} · ${o.k === 't' ? esc((o.c.tr || '').trim()) + ' 트레이너' : '회원 요청'}${o.k === 't' && (tr ? !o.c.read : 새.has(o.c.id)) ? ` · <span class="nw">${tr ? '안 읽음' : '새 글'}</span>` : ''}</div><p class="k1">${피칠(줄[0] || (o.k === 'm' ? '이 종목 봐 주세요' : ''), q)}</p>${줄.slice(1).map(x => `<p class="k2">${피칠(x, q)}</p>`).join('')}${o.k === 't' ? g12자료(o.c) + (tr ? `<div class="g146fa">${o.c.ed ? '<small>수정됨</small>' : ''}<button data-act="fxadd:${esc(o.c.id)}">추가로 보내기</button>${(o.c.tr || '').trim() === TRAINER ? `<button data-act="fxme:${esc(o.c.id)}">수정</button>` : ''}</div>` : '') : `<button class="go" data-act="${갈}">종목 보기 ›</button>`}${피덧(L, o)}</div>`; }).join('')}</div><button class="fx-fold" data-act="fxo:1:${esc(k)}">접기 ⌃</button>` : ''}</div>`; }).join('') }; }
+const 피뿌리 = (L, c) => { let x = c, n = 0; while(x && x.re && n++ < 20){ const 위 = L.find(o => o.k === 't' && o.c.id === x.re); if(!위) break; x = 위.c; } return x; };      /* 추가로 보낸 것의 맨 처음 피드백 */
+const 피뿌리들 = L => L.filter(o => !(o.k === 't' && 피뿌리(L, o.c) !== o.c));
+function 피덧(L, o){ if(o.k !== 't') return ''; const tr = S.who === 'tr', 덧 = L.filter(x => x.k === 't' && x.c !== o.c && 피뿌리(L, x.c) === o.c).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
+  return 덧.map(x => { const d = String(x.c.ts || '').slice(0, 10) || 피드백날(x.c), 줄 = 피문장(x.tx);      /* 추가는 보낸 날 (수업 날 아님) */ return `<div class="g146sub"><div class="when">↳ ${+d.slice(5, 7)}/${+d.slice(8, 10)} 추가 · ${esc((x.c.tr || '').trim())} 트레이너${x.c.ed ? ' · 수정됨' : ''}</div>${줄.map((t, i) => `<p class="${i ? 'k2' : 'k1'}">${esc(t)}</p>`).join('')}${g12자료(x.c)}${tr && (x.c.tr || '').trim() === TRAINER ? `<div class="g146fa"><button data-act="fxme:${esc(x.c.id)}">수정</button></div>` : ''}</div>`; }).join(''); }
+const 피자료글 = c => [(+c.pics || 0) ? '사진' + (+c.pics > 1 ? ' ' + c.pics : '') : '', (+c.vids || 0) ? '영상' + (+c.vids > 1 ? ' ' + c.vids : '') : ''].filter(Boolean).join(' · ');
+const 인용 = id => { const o = (D.cm || []).find(x => x.id === id); if(!o) return '<span class="g146q gone">삭제된 피드백</span>';
+  const m = (o.media || [])[0]; return `<span class="g146q">${m && m.kind === 'photo' ? `<img src="${esc(phURL(m.path))}" alt="">` : ''}<span><b>${esc(exName(o.ex, o.va))} · ${esc(피드백날(o).slice(5).replace('-', '/'))}</b>${esc(String(o.tx || '').split(String.fromCharCode(10))[0].slice(0, 40))}${m && m.kind !== 'photo' ? ' · 영상' : ''}</span></span>`; };
+function 피드백한건(cid){ const c = (D.cm || []).find(x => x.id === cid); if(!c) return; const tr = S.who === 'tr', K = c.ex + '|' + c.va;
+  if(tr && c.wid){ S.attWid = S.attWid || {}; S.attWid[K] = c.wid; }      /* 보내면 같은 수업(그날)에 이어 붙는다 */
+  if(tr){ S.cmRe = S.cmRe || {}; S.cmRe[K] = c.id; }      /* 보내면 이 피드백에 「답장」 (616) */
+  if(S.fxEd !== c.id){ S.fxEd = null; S.fxRm = []; }
+  openSheet(() => { const e = exOf(c.ex) || {}, 붙 = tr ? (att(K).files || []).length : 0, 추가만 = S.fxAdd === c.id;
+    return `<div class="h2">${esc(exName(c.ex, c.va))} <small>${esc(피드백날(c).slice(5).replace('-', '/'))} · ${esc((c.tr || '').trim())} 트레이너${c.ed ? ' · 수정됨' : ''}</small></div>
+      ${추가만 ? 인용(c.id) : c.re ? 인용(c.re) : ''}
+      ${추가만 ? '' : S.fxEd === c.id ? 수정칸(c, K) : `<div class="g145md">${g12자료(c)}</div>
+      <div class="g146tx"><div class="g145tx">${esc(c.tx || '')}</div>${tr && (c.tr || '').trim() === TRAINER ? `<button data-act="fxed:${esc(c.id)}">수정</button>` : ''}</div>`}
+      ${tr ? `${S.g93done === K ? '<div class="g93ok"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>올렸어요 · 회원 앱 피드백에 보여요</div>' : ''}
+      ${S.fxEd === c.id ? '' : `<div class="g145lb">추가로 보내기</div>${붙 ? 붙인것(K) : ''}
+      <div class="g93box"><textarea data-k="cm:${K}" placeholder="이 피드백에 덧붙일 내용"></textarea>
+        <div class="g93bt"><span class="g93upl"><button data-act="attask:pic:${K}"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.2"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진</button><button data-act="attask:vid:${K}"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>영상</button></span><button class="g93go" data-act="sendcm:${c.ex}:${c.va}:${c.mid}">${S.보내는중 ? '보내는 중…' : '보내기'}</button></div></div>`}`
+      : `<button class="btn main go" data-act="exd:${c.ex}:${c.va}">이 종목 질문하기 ›</button>`}`; }); }
+/* 내 피드백 수정 — 글 · 사진 · 영상 빼기 · 더 넣기 → 확인 창 → 저장 · 말풍선에 「수정됨」 (616 · 회원에게 새 알림은 안 감) */
+function 수정칸(c, K){ const 남 = (c.media || []).filter(m => !(S.fxRm || []).includes(m.path)), 붙 = (att(K).files || []).length;
+  return `<div class="g146ebox"><div class="g146lb">글</div><textarea data-k="fxe:${esc(c.id)}">${esc(c.tx || '')}</textarea>
+    <div class="g146lb">사진 · 영상</div><div class="g146ms">${남.map(m => `<span class="g146m">${m.kind === 'photo' ? `<img src="${esc(phURL(m.path))}" alt="">` : '<i>영상</i>'}<button data-act="fxmd:${esc(c.id)}:${esc(m.path)}" aria-label="삭제">✕</button></span>`).join('')}
+      <button class="g146add" data-act="attask:pic:${K}">＋ 사진</button><button class="g146add" data-act="attask:vid:${K}">＋ 영상</button></div>${붙 ? 붙인것(K) : ''}
+    <div class="g146bt"><button class="btn ghost" data-act="fxed:">취소</button><button class="btn main" data-act="fxsv:${esc(c.id)}">${S.보내는중 ? '보내는 중…' : '수정해서 보내기'}</button></div></div>`; }
+async function 피드백수정저장(cid){ const c = (D.cm || []).find(x => x.id === cid); if(!c || S.보내는중) return; const K = c.ex + '|' + c.va;
+  const ta = document.querySelector('#sheetbox textarea[data-k="fxe:' + cid + '"]'), tx = (ta && ta.value || '').trim(), 뺌 = S.fxRm || [], 더 = att(K).files || [];
+  const 남 = (c.media || []).filter(m => !뺌.includes(m.path));
+  if(!tx && !남.length && !더.length){ toast('글이나 사진 · 영상이 하나는 있어야 해요'); return; }
+  if(tx === String(c.tx || '').trim() && !뺌.length && !더.length){ S.fxEd = null; drawSheet(); return; }
+  if(!await 물어('수정한 피드백을 보낼까요?' + String.fromCharCode(10) + '회원 화면의 피드백이 바로 바뀝니다', '보내기')) return;
+  S.보내는중 = true; drawSheet();
+  try{ const 올린것 = [];
+    for(let i = 0; i < 더.length; i++){ const x = 더[i], path = `cm/${c.mid}/${cid}_e${Date.now()}_${i}.${x.ext}`; toast('올리는 중 ' + (i + 1) + '/' + 더.length);
+      올린것.push({ comment_id:cid, kind:x.kind, path: await 파일올리기(path, x.blob, x.kind === 'photo' ? 'image/jpeg' : (x.ext === 'webm' ? 'video/webm' : 'video/mp4'), c.mid) }); }
+    const 새 = 남.concat(올린것), 때 = new Date().toISOString();
+    await spatch('comments', 'id=eq.' + cid, { body: tx || c.tx, pics: 새.filter(m => m.kind === 'photo').length, vids: 새.filter(m => m.kind !== 'photo').length, edited_at: 때 });
+    for(const p of 뺌) await sdel('comment_media', 'comment_id=eq.' + cid + '&path=eq.' + encodeURIComponent(p));
+    if(올린것.length) await spost('comment_media', 올린것);
+    CMEDIA = CMEDIA.filter(m => !(m.comment_id === cid && 뺌.includes(m.path))).concat(올린것);
+    Object.assign(c, { tx: tx || c.tx, media: 새, pics: 새.filter(m => m.kind === 'photo').length, vids: 새.filter(m => m.kind !== 'photo').length, ed: 때 });
+    delete S.att[K]; S.fxEd = null; S.fxRm = []; save(); S.보내는중 = false; closeSheet(); toast('수정해서 보냈어요'); render(); return;      /* 보내면 창을 닫는다 — 다시 「수정 · 추가로 보내기」가 보이면 헷갈림 (12/03 15:23 대표) */
+  }catch(e){ console.error('피드백 수정', e); toast('수정하지 못했어요' + String.fromCharCode(10) + 오류말(e)); }
+  finally{ if(S.보내는중){ S.보내는중 = false; drawSheet(); } } }      /* 못 보냈을 때만 창을 다시 그림 */
 function 피드백톡(mid, L, q){ const 나트 = S.who === 'tr', 회원명 = 나트 ? (subjName() || '회원') : '회원'; let 앞 = '', 앞쪽 = '';
   return '<div class="tk">' + L.map(o => { const d = String(o.ts).slice(0, 10), 머 = d && d !== 앞 ? `<div class="tk-day">${dateTxt(d)}</div>` : ''; 앞 = d || 앞;
     const 트 = o.k === 't', 나 = 나트 === 트, 이름 = 트 ? ((o.c.tr || '').trim() + ' 트레이너') : 회원명, 쪽 = 트 ? 't' : 'm', 이어 = !머 && 쪽 === 앞쪽; 앞쪽 = 쪽;
-    const 갈 = 트 && o.c.wid ? 'rec:' + o.c.wid : 'exd:' + o.ex + ':' + o.va;
+    const 갈 = 트 ? 'fxm:' + o.c.id : 'exd:' + o.ex + ':' + o.va;      /* 615 */
     const 표 = `<span class="tg">${esc(exName(o.ex, o.va))}${트 ? '' : ' · 피드백 요청'}</span>`;
-    return 머 + `<div class="tk-m${나 ? ' me' : ''}">${나 ? '' : `<span class="tk-av${트 ? ' tr' : ''}"${이어 ? ' style="visibility:hidden"' : ''}>${사람그림}</span>`}<div class="tk-col">${나 || 이어 ? '' : `<span class="tk-nm">${esc(이름)}</span>`}<div class="tk-ln"><button class="tk-bb" data-act="${갈}">${표}${피칠(o.tx || (트 ? '' : '이 종목 봐 주세요'), q)}${트 && (o.c.pics || o.c.vids) ? `<span class="ph">${o.c.vids ? '영상' : '사진'} 보기 ›</span>` : ''}</button><span class="tk-tm">${나 && 트 && !o.c.read ? '<b>1</b>' : ''}${시분(o.ts)}</span></div></div></div>`; }).join('') + '</div>'; }
+    return 머 + `<div class="tk-m${나 ? ' me' : ''}">${나 ? '' : `<span class="tk-av${트 ? ' tr' : ''}"${이어 ? ' style="visibility:hidden"' : ''}>${사람그림}</span>`}<div class="tk-col">${나 || 이어 ? '' : `<span class="tk-nm">${esc(이름)}</span>`}<div class="tk-ln"><button class="tk-bb" data-act="${갈}">${트 && o.c.re ? 인용(o.c.re) : ''}${표}${피칠(o.tx || (트 ? '' : '이 종목 봐 주세요'), q)}${트 && (o.c.pics || o.c.vids) ? `<span class="ph g145ph" role="button" data-act="fxm:${esc(o.c.id)}">${피자료글(o.c)} 보기 ›</span>` : ''}</button><span class="tk-tm">${나 && 트 && !o.c.read ? '<b>1</b>' : ''}${트 && o.c.ed ? '수정됨 ' : ''}${시분(o.ts)}</span></div></div></div>`; }).join('') + '</div>'; }
 function vFeedback(){
   if(S.fbMode === 'ask') return vFeedbackOld();
   const tr = S.who === 'tr', mid = tr ? subj() : S.mid;
@@ -11846,13 +11893,16 @@ function 피종목몸(){ const mid = subj(), q = (S.fxq2 || '').trim();
   if(q){ const k = 검색키(q), L = EX.filter(e => !e.memo && !e.cardio && 고를수있나(e) && 찾음(exKey(e), k)).slice(0, 8);
     return L.length ? `<div class="tpk-list">${L.map(e => 피종목줄(e, 'a', null, '')).join('')}</div>` : `<div class="tpk-hint">「${esc(q)}」 종목이 없어요</div>`; }
   const 요 = (D.asks || []).filter(a => a.mid === mid && !a.done && exOf(a.ex)).sort((a, b) => String(b.ts).localeCompare(String(a.ts))), 본 = new Set();
-  const w = (D.workouts || []).filter(x => x.mid === mid && x.done).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  const 다 = 피수업들(), i = Math.min(S.fxpi || 0, Math.max(0, 다.length - 1)), w = 다[i];
   const 지 = w ? w.items.filter(i => !isMemo(i.ex) && exOf(i.ex) && !exOf(i.ex).cardio) : [];
   const 요줄 = 요.filter(a => !본.has(a.ex + a.va) && 본.add(a.ex + a.va)), 지줄 = 지.filter(i => !본.has(i.ex + i.va) && 본.add(i.ex + i.va));
   return (요줄.length ? `<div class="tpk-sec">답 안 한 요청</div><div class="tpk-list">${요줄.map(a => 피종목줄(exOf(a.ex), a.va, a.wid, '요청')).join('')}</div>` : '')
-    + (지줄.length ? `<div class="tpk-sec">지난 수업 · ${dateTxt(w.date)}</div><div class="tpk-list">${지줄.map(i => 피종목줄(exOf(i.ex), i.va, w.id, '')).join('')}</div>` : '')
+    + (w ? `<div class="g146nv"><button data-act="fxpi:1" ${i >= 다.length - 1 ? 'disabled' : ''} aria-label="이전 수업">‹</button><span><small>${i ? '지난 수업' : '최근 수업'} · ${esc(w.kind || '운동')}</small><b>${dateTxt(w.date)}</b></span><button data-act="fxpi:-1" ${i ? '' : 'disabled'} aria-label="다음 수업">›</button></div>${i ? '<button class="g146nr" data-act="fxpi:0">최근 수업으로</button>' : ''}` : '')
+    + (w && !지줄.length ? '<div class="tpk-hint">이 날은 남길 종목이 없어요</div>' : '')
+    + (지줄.length ? `<div class="tpk-list">${지줄.map(i => 피종목줄(exOf(i.ex), i.va, w.id, '')).join('')}</div>` : '')
     + (!요줄.length && !지줄.length ? '<div class="tpk-hint">위 검색 칸에서 종목을 검색해 주세요</div>' : ''); }
-function 피종목창(){ S.fxq2 = ''; openSheet(() => `<div class="h2">어떤 종목에 남길까요? <small>${esc(subjName())}</small></div>
+const 피수업들 = () => (D.workouts || []).filter(x => x.mid === subj() && x.done && x.items.some(i => !isMemo(i.ex) && exOf(i.ex) && !exOf(i.ex).cardio)).sort((a, b) => String(b.date).localeCompare(String(a.date)));      /* 남길 종목이 있는 끝난 기록 · 최근부터 */
+function 피종목창(){ S.fxq2 = ''; S.fxpi = 0; openSheet(() => `<div class="h2">어떤 종목에 남길까요? <small>${esc(subjName())}</small></div>
   <div class="tpk-top one"><input class="search" type="search" data-k="fxq2" placeholder="🔍 종목 검색" autocomplete="off" enterkeyhint="search"></div>
   <div id="fxpbody">${피종목몸()}</div>`); }
 document.addEventListener('input', ev => { const t = ev.target; if(!t || !t.dataset || t.dataset.k !== 'fxq2') return; S.fxq2 = t.value; const b = document.getElementById('fxpbody'); if(b) b.innerHTML = 피종목몸(); });
@@ -16438,6 +16488,8 @@ function tMember(){
           : `<button class="g g104go" data-act="tstartask:${m.id}">수업 시작</button><div class="g104three"><button data-act="rmstart:${m.id}">1RM 측정</button><button data-act="zjopen:${m.id}:개인운동">개인운동 지정</button><button data-act="zjopen:${m.id}:수업">다음 수업</button></div>`}</div>
         ${lv ? `<div class="tmf">지금 운동 중 · ${esc(lv.title||'')}</div>` : ''}
       </div>`; })()}
+    ${(() => { const cs = D.cm.filter(c => c.mid === m.id && !isMemo(c.ex)), 종 = new Set(cs.map(c => c.ex + '|' + c.va)).size;      /* 피드백 입구 = 위로 (12/03 시안 615 · 맨 아래 「피드백 대화」 카드를 옮김) */
+      return `<button class="mrow2 g146fb" data-act="tfbchat:${m.id}"><span class="mi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></span><span class="mt"><b>피드백</b><small>${cs.length ? `종목 ${종}개 · 주고받은 피드백 ${cs.length}개` : '아직 나눈 피드백이 없어요'}</small></span><i>›</i></button>`; })()}
     ${지난기록카드(m, ws.concat(D.workouts.filter(w => w.mid === m.id && !w.done && w.date < TODAY && !세트있나(w))).sort(byDateDesc))}
     ${(() => { const 켬 = 요청켬(m.id), v = D.fbask && D.fbask.get(m.id);      /* 회원 피드백 요청 켜기 · 끄기 (2026-11-24 대표 「선택적으로 켜는 것으로」 · 141단계 members.fb_ask) */
       const 글 = 켬 ? (v === 'on' ? '켜짐 · 선생님이 켬' : '켜짐 · 최근 PT 수업이 있어요') : (v === 'off' ? '꺼짐 · 선생님이 끔' : '꺼짐 · PT 가 끝났거나 일반 회원');
@@ -16462,7 +16514,6 @@ function tMember(){
         .map(x=>`<button class="mrow2" data-act="${x[3]}"><span class="mi">${svg(x[0],19)}</span>
           <span class="mt"><b>${x[1]}</b><small>${x[2]}</small></span>${x[4]?`<em class="nb w">${x[4]}</em>`:''}<i>›</i></button>`).join(''); })()}</div>` : ''}
       <!-- 웨이트 / 스트레칭 고르는 창 (2026-11-03 대표) -->
-    ${(n => `<button class="card rowc" data-act="tfbchat:${m.id}"><div><div class="nm">피드백 대화</div><div class="sm">${n ? n + '개 · 카톡처럼 날짜 순서로' : '아직 나눈 피드백이 없어요'}</div></div><span class="rt">›</span></button>`)(대화줄들(m.id).length)}
 ` };      /* 「모두 보기」 창 대신 지난 기록 「더 보기」 (2026-11-03) */
 }
 /* 수업 시작 아래 「지난 기록」 — 수업 · 개인운동 최근 5개 · 카드마다 왼쪽 자극 부위 그림 · 오른쪽 종목 · 무게 × 횟수 · 「더 보기」로 5개씩 (2026-11-03 16:35 대표 「그림이랑 우측에 종목 · 무게 · 횟수 · 최근 5개 · 더 보기」) */
@@ -16477,7 +16528,7 @@ function 지난기록한장(w, o){ o = o || {}; const 요 = '일월화수목금�
     + (o.tr && (w.kind || '') === '수업' ? `<button class="mu-go sm" data-act="bulkopen:${w.id}"><span class="e">📤</span><span>이 수업 피드백 몰아서 올리기</span></button>` : '')
     + (o.start ? `<button class="btn main sm tlgo" data-act="again:${w.id}">이 기록으로 시작</button>${회원수정가능(w) ? '' : `<div class="tlwho">${회원수정막힘(w)}</div>`}` : '')      /* 「기록 수정」은 카드 머리 「리포트 ›」 옆으로 올림 — 펼치자마자 보이게 (2026-11-24 23:3x 대표) */
     + (o.pick ? `<button class="btn main tlgo zjgo" data-act="${o.pick[0]}">${o.pick[1]}</button>` : '') + `</div>`; }
-function 지난기록카드(m, ws){ const 모두 = ws.filter(x => 세트있나(x) || (x.date < TODAY && !(D.live && D.live.id === x.id))), 거 = S.tmF && S.tmF.mid === m.id ? S.tmF.k : '전체', 다 = 모두.filter(x => 거 === '전체' || (거 === 'PT') === (x.kind === '수업')),      /* 빈 기록도 「기록 없음」 카드로 (2026-11-16) */ n = S.tmN && S.tmN.mid === m.id ? S.tmN.n : 5, 보 = 다.slice(0, n);
+function 지난기록카드(m, ws){ 피드백예약(m.id);      /* 트레이너 회원 화면 — 그 회원 피드백 · 트레이너 메모를 다 받는다 (센터 전체 최근 300개 밖 옛 메모가 안 보였다 · 12/03 A086 · render 에 두면 오늘 화면에서도 돌아 예약을 한 번 더 부름) */ const 모두 = ws.filter(x => 세트있나(x) || (x.date < TODAY && !(D.live && D.live.id === x.id))), 거 = S.tmF && S.tmF.mid === m.id ? S.tmF.k : '전체', 다 = 모두.filter(x => 거 === '전체' || (거 === 'PT') === (x.kind === '수업')),      /* 빈 기록도 「기록 없음」 카드로 (2026-11-16) */ n = S.tmN && S.tmN.mid === m.id ? S.tmN.n : 5, 보 = 다.slice(0, n);
   if(!모두.length) return `<div class="tmlast none"><small>지난 기록</small><span>아직 기록이 없어요 · 수업을 기록하면 여기에 나와요</span></div>`;
   const 거름 = `<div class="g144f">${['전체', 'PT', '개인운동'].map(k => `<button class="${거 === k ? 'on' : ''}" data-act="tmf:${m.id}:${k}">${k} <small>${k === '전체' ? 모두.length : 모두.filter(x => (k === 'PT') === (x.kind === '수업')).length}</small></button>`).join('')}</div>`;
   const 세트 = s => (s.kg ? kgfmt(s.kg) + 'kg × ' : '') + (s.reps || 0);
@@ -17783,7 +17834,14 @@ document.addEventListener('click', async ev=>{
     case 'rec': S.wid=rest[0]; go('record'); return;
     case 'rtex': sheetRtEx(rest[0], +rest[1]); return;      /* 루틴표 카드 → 아래 판 (C-5) */
     case 'fbex': S.fbEx = rest.join(':'); S.fbKeep = true; render(); return;      /* 피드백 대화방 종목 거르기 (C-3) */
-    case 'tfbchat': S.tmid = rest[0]; S.subj = rest[0]; S.fbMode = ''; S.fbEx = ''; go('feedback'); return;
+    case 'fxm': S.fxAdd = null; 피드백한건(rest.join(':')); return;
+    case 'fxadd': S.fxAdd = rest.join(':'); 피드백한건(S.fxAdd); return;      /* 종목별 「추가로 보내기」 = 인용 한 줄 + 보내는 칸만 */
+    case 'fxed': S.fxEd = rest.join(':') || null; S.fxRm = []; drawSheet(); return;      /* 수정 열기 · 취소 (616) */
+    case 'fxmd': { const [cid, ...p] = rest; S.fxRm = (S.fxRm || []).concat(p.join(':')); drawSheet(); return; }
+    case 'fxsv': 피드백수정저장(rest.join(':')); return;
+    case 'fxme': { const id = rest.join(':'); S.fxAdd = null; 피드백한건(id); S.fxEd = id; S.fxRm = []; drawSheet(); return; }      /* 종목별에서 바로 수정 (616) */
+    case 'fxpi': { const n = 피수업들().length; S.fxpi = rest[0] === '0' ? 0 : Math.max(0, Math.min(n - 1, (S.fxpi || 0) + (+rest[0]))); const b = document.getElementById('fxpbody'); if(b) b.innerHTML = 피종목몸(); return; }      /* 피드백 남기기 날짜 옮기기 (616) */      /* 톡 「사진 보기」 = 그 피드백 한 건 창 (12/03 시안 614) */
+    case 'tfbchat': S.tmid = rest[0]; S.subj = rest[0]; S.fbMode = ''; S.fbEx = ''; S.fx = { 보기:'종목', 탭:'전체', 열:{}, q:'' }; go('feedback'); return;      /* 들어가면 종목별부터 (12/03 시안 615) */
     case 'fendview': S.wid=rest[0]; S.g112rec = rest[0]; go('summary'); return;
     case 'days': S.day = TODAY; go('days'); return;
     case 'dayat': S.day = rest[0]; go('days'); return;
@@ -17906,7 +17964,7 @@ document.addEventListener('click', async ev=>{
       drawSheet(); return; }
     case 'cmgo': { const K=rest[0];
       S.cmIdx = S.cmIdx || {}; S.cmIdx[K] = +rest[1]; S.cmOpen = null; drawSheet(); return; }
-    case 'exd': S.vplay=null; S.editDesc=null; S.cmWid=null; S.plIdx=null;
+    case 'exd': S.vplay=null; S.editDesc=null; S.cmWid=null; S.plIdx=null; S.cmRe=null;
       S.cmOpen=null; sheetExDesc(rest[0], rest[1], rest[2]); return;
     /* 수업 기록 화면에서 연 피드백 — **어느 수업인지** 기억해 뒀다가 같이 담는다 (2026-09-29).
        그래야 그 수업 리포트에 그 피드백만 뜬다. 종목 사전에는 그대로 다 쌓인다. */
@@ -18028,7 +18086,9 @@ document.addEventListener('click', async ev=>{
       if(S.보내는중) return;
       S.보내는중 = true; drawSheet();
       (async () => {
-        try{ await 피드백보내기(mid, ex, va, tx, 파일, S.cmWid || (S.attWid || {})[K] || null); if(S.attWid) delete S.attWid[K];
+        const 답 = (S.cmRe || {})[K] || null;
+        try{ await 피드백보내기(mid, ex, va, tx, 파일, S.cmWid || (S.attWid || {})[K] || null, 답); if(S.attWid) delete S.attWid[K];
+          if(답){ delete S.cmRe[K]; S.보내는중 = false; closeSheet(); toast('추가로 보냈어요'); render(); return; }      /* 답장 = 창을 닫고 톡 아래에 새 말풍선 (616) */
           const t2=document.querySelector('textarea[data-k="cm:'+K+'"]'); if(t2) t2.value='';
           toast('보냈어요\n회원 화면에 바로 나옵니다');
         }catch(e){ console.error('피드백 보내기', e); toast('보내지 못했어요\n' + 오류말(e)); }
@@ -19587,6 +19647,29 @@ html body #sheetbox .g142x{display:block;margin:8px auto 0;min-height:40px;paddi
 html body .g144h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}html body .g144h .lbl{margin-right:auto}
 html body .g144f{display:flex;gap:6px}html body .g144f button{height:36px;padding:0 14px;border:1.5px solid #cdb79e;border-radius:999px;background:#fff;color:#6f4a2f;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer}
 html body .g144f button small,html body #main .g144f button small,html body #sheetbox .g144f button small{font-size:13px;font-weight:600;color:#9a8d7e;margin-left:2px}html body .g144f button.on{background:#6f4a2f;border-color:#6f4a2f;color:#fff}html body .g144f button.on small,html body #main .g144f button.on small,html body #sheetbox .g144f button.on small{color:#f4ece3!important}
+html body .tk-bb .g145ph{display:flex;width:max-content;align-items:center;gap:4px;margin-top:10px;height:34px;padding:0 14px;border-radius:999px;background:#fff;color:#6f4a2f;font-size:14px;font-weight:700;cursor:pointer}
+html body #sheetbox .g145md{margin:4px 0 12px}html body #sheetbox .g145md .cmslide,html body #sheetbox .g145md .cs-track,html body #sheetbox .g145md .cs-item{height:min(260px,30vh)!important}html body #sheetbox .g145md .cs-item img,html body #sheetbox .g145md .cs-item video{height:100%;object-fit:contain}html body #sheetbox .g145md img,html body #sheetbox .g145md video{width:100%;border-radius:14px}
+html body #sheetbox .g145tx{font-size:16px;line-height:1.6;color:#1f1813;white-space:pre-wrap;margin-bottom:16px}
+html body #sheetbox .g145md ~ .g93box{flex:none!important;overflow:visible!important}html body #sheetbox .g145md ~ .g93box textarea{min-height:72px!important}html body #sheetbox .g145lb{font-size:14px;font-weight:700;color:#5d5249;margin:6px 0 8px}
+html body #main .mrow2.g146fb{background:#fff;border:1.5px solid #cdb79e;border-radius:16px;min-height:64px;padding:10px 14px;margin:2px 0 12px;box-shadow:0 6px 14px -10px rgba(70,45,30,.35)}
+html body #main .mrow2.g146fb .mt b{color:#1f1813}html body #main .mrow2.g146fb .mt small{color:#5d5249}html body #main .mrow2.g146fb>i{color:#6f4a2f}
+html body .g146q{display:flex;gap:8px;align-items:center;margin:0 0 8px;padding:7px 9px;border-left:3px solid #cdb79e;border-radius:8px;background:#f4ece3;color:#5d5249;font-size:13px;line-height:1.4;text-align:left}
+html body .g146q img{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none}html body .g146q b{display:block;color:#6f4a2f;font-size:13px}html body .g146q.gone{color:#837666}
+html body #sheetbox .g146tx{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}html body #sheetbox .g146tx .g145tx{flex:1;min-width:0;margin:0}
+html body #sheetbox .g146tx button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1.5px solid #cdb79e;background:#fff;color:#6f4a2f;font-size:14px;font-weight:700}
+html body #sheetbox .g146ebox textarea{width:100%;min-height:110px;border:1.5px solid #cdb79e;border-radius:14px;padding:12px;font-size:16px;line-height:1.5;color:#1f1813;background:#fff}
+html body #sheetbox .g146lb{font-size:14px;font-weight:700;color:#5d5249;margin:12px 0 8px}
+html body #sheetbox .g146ms{display:flex;flex-wrap:wrap;gap:8px}html body #sheetbox .g146m{position:relative;width:72px;height:72px;border-radius:10px;overflow:hidden;background:#f4ece3;display:flex;align-items:center;justify-content:center;color:#5d5249;font-size:13px}
+html body #sheetbox .g146m img{width:100%;height:100%;object-fit:cover}html body #sheetbox .g146m button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:#1f1813;color:#fff;font-size:13px}
+html body #sheetbox .g146add{width:72px;height:72px;border-radius:10px;border:1.5px dashed #cdb79e;background:#fff;color:#6f4a2f;font-size:13px;font-weight:700}
+html body #sheetbox .g146bt{display:flex;gap:8px;margin-top:16px}html body #sheetbox .g146bt .btn{flex:1}
+html body .fx-it .g146sub{margin:12px 0 0 6px;padding:10px 0 0 12px;border-left:3px solid #cdb79e;border-top:1px dashed #e3d6c6}html body .fx-it .g146sub .when{color:#6f4a2f;font-weight:700}
+html body .fx-it .g146fa{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:10px}html body .fx-it .g146fa small{margin-right:auto;color:#837666;font-size:13px}
+html body .fx-it .g146fa button{height:36px;padding:0 16px;border-radius:999px;border:1.5px solid #cdb79e;background:#fff;color:#6f4a2f;font-size:14px;font-weight:700}
+html body #sheetbox .g146nv{display:flex;align-items:center;gap:8px;margin:10px 0 8px;padding:6px;border:1.5px solid #cdb79e;border-radius:16px;background:#fff;box-shadow:0 6px 14px -10px rgba(70,45,30,.35)}
+html body #sheetbox .g146nv span{flex:1;text-align:center;display:flex;flex-direction:column;gap:2px}html body #sheetbox .g146nv small{font-size:13px;color:#5d5249;font-weight:700}html body #sheetbox .g146nv b{font-size:18px;color:#1f1813}
+html body #sheetbox .g146nv button{width:52px;height:52px;flex:none;border-radius:12px;border:0;background:#f4ece3;color:#6f4a2f;font-size:26px;font-weight:700}html body #sheetbox .g146nv button:disabled{opacity:.35}
+html body #sheetbox .g146nr{display:block;margin:0 auto 10px;height:36px;padding:0 16px;border-radius:999px;border:1.5px solid #cdb79e;background:#fff;color:#6f4a2f;font-size:14px;font-weight:700}
 @media (max-height:700px){html body .g140 .g9big{font-size:60px}html body .g140 .g9sec{padding:8px 2px 12px}html body .g140 .g9cells>div{padding-top:8px;padding-bottom:8px}html body .g140 .g9cells b{font-size:26px}html body .g140 .g9ctl{padding:10px 0 4px}html body .g140 .g9rb{width:68px;height:68px}}
 .g9rb{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--g9);box-shadow:0 8px 24px rgba(65,41,33,.08)}.g9rb:active{transform:scale(.95)}.g9rb svg{width:30px;height:30px;fill:var(--g9i)}
 .g9rb.g{background:#ffffff;box-shadow:none}.g9rb.g svg{fill:#1f1813}.g9rl{text-align:center;font-size:13px;color:#837666;font-weight:700;margin-top:8px}
@@ -23054,7 +23137,7 @@ body:has(#sheet.open) #main.anim > *:not(.ggpulse):not(.g29now){animation-play-s
    → 「피드백 남기기」 화면 머리 「종목을 눌러 피드백 남기기」 오른쪽에 「한 번에 올리기」(bulkopen = 사진 · 영상 몰아서) */
 (() => {
   let 세트줄 = '', 앞창 = null;      /* 앞창 = 이 창을 연 아래 창 — ‹ 뒤로는 왔던 창으로 (11/30) */
-  window.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act^="exd:"], [data-act^="exdw:"], [data-act^="plnm:"]'); if(!b) return;
+  window.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-act^="exd:"], [data-act^="exdw:"], [data-act^="plnm:"], [data-act^="fxp:"]'); if(!b) return;
     앞창 = b.closest('#sheetbox') && !b.closest('.g125w') && document.querySelector('#sheet.open') ? sheetRender : null;
     const 줄 = (b.innerText || '').split('\n').map(x => x.trim()).filter(Boolean); 세트줄 = 줄.find(x => /kg|회|분/.test(x)) || ''; }, true);
   const 맞춤 = () => {
@@ -23658,7 +23741,7 @@ body.g129on #main{padding-bottom:96px!important}
       ['수업 끝나고 몰아서 남기기', '하루 수업을 정리할 때', { 말:'남길 피드백', 길:[피탭, [A('g41k:miss'), '「남길 피드백」을 눌러요'], [A('tw:w_demo01'), '피드백을 남길 수업을 선택해요'], ['[data-act^="exd:"]', '종목마다 피드백을 남겨요', { 보기:1 }]] }],
       ['지난 피드백 인용하기', '같은 말을 또 쓸 때', { 말:'자주 쓰는 말', 준:남김, 길:[[A('exd:sq:a:m_demo_seoa'), '종목을 눌러요'], ['#sheetbox [data-act^="jfopen:"]', '「지난 피드백에서 인용」을 눌러요'], [A('jfcard:1'), '쓸 피드백을 선택해요'], ['button::불러오기', '불러온 뒤 고쳐서 보내면 돼요', { 보기:1 }]] }],
       ['회원 요청에 답하기', '회원이 질문을 보냈을 때', { 말:'답', 길:[피탭, [A('g41k:ask'), '「회원 요청」을 눌러요'], ['#main button::앉을 때 허리가', '답할 요청을 눌러요'], ['#sheetbox textarea', '답을 입력해요', { 글:'엉덩이를 뒤로 먼저 빼고 앉아 보세요' }], ['#sheetbox [data-act^="sendcm:"]', '누르면 회원에게 전달돼요', { 보기:1 }]] }],
-      ['대화로 보기', '주고받은 피드백을 이어서 볼 때', { 말:'톡', 길:[회탭, 회원줄('회원을 선택해요'), [A('tfbchat:m_demo_seoa'), '「피드백 대화」를 눌러요', { 닫:1 }], ['#main', '주고받은 피드백이 날짜순으로 보여요', { 보기:1 }]] }],
+      ['대화로 보기', '주고받은 피드백을 이어서 볼 때', { 말:'톡', 길:[회탭, 회원줄('회원을 선택해요'), [A('tfbchat:m_demo_seoa'), '위쪽 「피드백」을 눌러요', { 닫:1 }], ['#main', '주고받은 피드백이 날짜순으로 보여요', { 보기:1 }]] }],
       ['사진 · 영상 한 번에 올리기', '여러 장을 같이 보낼 때', { 말:'몰아서', 준:남김, 길:[['.g125bulk', '「한 번에 올리기」를 눌러요'], ['#ospick [data-act^="attgo:"]', '여러 장을 선택하고 종목을 정하면 돼요', { 보기:1 }]] }],
       ['사진에 자세 표시하기', '사진에 선이나 화살표를 그릴 때', { 말:'꾸미기 매직펜', 준:남김.concat([A('exd:lg58:a:m_demo_seoa'), '#sheetbox .g93box textarea', "js:(async () => { const b = await (await fetch('img/ex/sq.png')).blob(), k = document.querySelector('#sheet.open .g93box textarea').dataset.k.slice(3), a = att(k); a.files = [{ kind:'photo', blob:b, ext:'png', url:URL.createObjectURL(b) }]; drawSheet(); 꾸미기열기(a.files[0]); })()"]), 길:[['#ggdz .tb[data-z="t:pen"]', '펜으로 자유롭게 그려요'], ['#ggdz .tb[data-z="t:magic"]', '매직펜으로 움직인 길을 표시해요'], ['#ggdz .tb[data-z="t:arrow"]', '화살표로 방향을 알려 줘요'], ['#ggdz .ok', '「완료」를 누르면 피드백에 붙어요', { 보기:1 }]] }]]],
     ['회원', 그.사람, [
