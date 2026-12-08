@@ -6140,7 +6140,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '618';
+const BUILD = '619';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6520,7 +6520,8 @@ async function boot(){
   D.routines = rts.map(r => ({ id:r.id, mid:r.member_id, no:r.no, n:r.name, purpose:r.purpose||r.sub||'', grp:r.grp||'', by:r.by||'', at:r.made_at||'', hid:!!r.hidden, sheet:r.sheet_id||null, prep:r.prep_id||'',      /* 묶은 운동 전 스트레칭 (127단계 · 2026-11-05) */
     items: ritems.filter(i => i.routine_id === r.id).sort((a,b)=>a.sort-b.sort).map(i => {
       const [ex,va] = splitV(i.variant_id);
-      return { ex, va, kg: i.kg == null ? null : Number(i.kg), reps:i.reps, sets:i.sets, rest:i.rest }; }) }));
+      return { ex, va, kg: i.kg == null ? null : Number(i.kg), reps:i.reps, sets:i.sets, rest:i.rest, sid:i.id }; }),      /* sid = 서버 줄 번호 — 바뀐 것만 저장하려고 (12/08) */
+    known: new Set(ritems.filter(i => i.routine_id === r.id).map(i => String(i.id))) }));
 
   D.today = {}; asg.forEach(a => { if(a.on_date === TODAY) D.today[a.member_id] = { rid:a.routine_id, kind:a.kind, by:a.assigned_by }; });
   D.next = {}; asg.forEach(a => { if(a.on_date === NEXT_LESSON) D.next[a.member_id] = { rid:a.routine_id, kind:'수업', by:a.assigned_by }; });
@@ -17061,12 +17062,36 @@ const 루틴줄서기 = {}, 루틴저장T = {};      /* 같은 루틴을 겹쳐 
 function svRoutineItems(rid){ const 내 = (루틴줄서기[rid] || Promise.resolve()).then(() => 루틴쓰기(rid)); 루틴줄서기[rid] = 내.catch(() => {}); return 내; }
 function 루틴늦저장(rid){ clearTimeout(루틴저장T[rid]); 루틴저장T[rid] = setTimeout(() => { delete 루틴저장T[rid]; svRoutineItems(rid); }, 700); }     /* 칸에 적을 때마다가 아니라 손을 뗀 뒤 한 번 */
 function 루틴바로저장(rid){ if(루틴저장T[rid]){ clearTimeout(루틴저장T[rid]); delete 루틴저장T[rid]; return svRoutineItems(rid); } }
+/* 2026-12-08 요청함 e5f17ddb 장승훈 「루틴표 5~7종목이 시간이 지나면 2종목만 남음」
+   옛 방식 = 서버 종목을 통째로 지우고 이 폰의 목록으로 다시 넣기 → 폰에 옛 모습(2종목)이 남아 있으면 무게 하나만 고쳐도 다른 곳에서 넣은 종목이 조용히 지워졌다(휴지통 기록도 없음)
+   새 방식 ① 쓰기 전에 서버를 다시 읽는다 — 이 폰이 모르는 종목이 생겼거나 아는 종목이 사라졌으면 쓰지 않고 서버 것으로 새로 불러온다
+          ② 바뀐 종목만 고친다(PATCH) · 새 종목만 넣는다(POST) · 이 폰에서 뺀 종목만 휴지통에 담고 지운다 */
 async function 루틴쓰기(rid){
   const r=rOf(rid); if(!r) return;
-  await sv(sdel('routine_items','routine_id=eq.'+rid), '루틴 정리');
-  if(r.items.length)
-    await sv(spost('routine_items', r.items.map((it,i)=>({ routine_id:rid, sort:i,
-      variant_id:VID(it.ex,it.va), kg:it.kg, reps:it.reps, sets:it.sets, rest:it.rest }))), '루틴 저장');
+  const 서버 = await sv(sget('routine_items?select=*&routine_id=eq.' + encodeURIComponent(rid) + '&order=sort'), '루틴 확인');
+  if(!Array.isArray(서버)) return;
+  const 서id = new Set(서버.map(x => String(x.id)));
+  if(!r.known){      /* 이 폰에서 막 만든 루틴 — 서버 줄을 순서대로 짝짓는다 */
+    r.known = new Set(); 서버.forEach((x, k) => { const it = r.items[k]; if(it && !it.sid && VID(it.ex, it.va) === x.variant_id){ it.sid = x.id; r.known.add(String(x.id)); } }); }
+  const 모름 = 서버.filter(x => !r.known.has(String(x.id))), 사라짐 = r.items.filter(it => it.sid != null && !서id.has(String(it.sid)));
+  if(모름.length || 사라짐.length){
+    r.items = 서버.map(i => { const [ex, va] = splitV(i.variant_id); return { ex, va, kg: i.kg == null ? null : Number(i.kg), reps:i.reps, sets:i.sets, rest:i.rest, sid:i.id }; });
+    r.known = new Set(서id); toast('다른 곳에서 바뀐 루틴이라 새로 불러왔어요\n방금 고친 것은 다시 해 주세요'); render(); return; }
+  const 남길 = new Set(r.items.filter(it => it.sid != null).map(it => String(it.sid))), 뺀 = 서버.filter(x => !남길.has(String(x.id)));
+  if(뺀.length){
+    try{ await spost('tr_trash', 뺀.map(x => ({ tbl:'routine_items', row_id:String(x.id), label:'루틴 종목 · ' + exName(...splitV(x.variant_id)), data:x, deleted_name:(typeof TRAINER !== 'undefined' && TRAINER) || '' }))); }catch(e){ console.warn('휴지통', e); }
+    await sv(sdel('routine_items', 'id=in.(' + 뺀.map(x => encodeURIComponent(x.id)).join(',') + ')'), '루틴 종목 삭제'); }
+  const 옛 = new Map(서버.map(x => [String(x.id), x])), 새 = [];
+  for(let i = 0; i < r.items.length; i++){
+    const it = r.items[i], 몸 = { sort:i, variant_id:VID(it.ex, it.va), kg:it.kg, reps:it.reps, sets:it.sets, rest:it.rest };
+    if(it.sid == null){ 새.push([it, Object.assign({ routine_id:rid }, 몸)]); continue; }
+    const o = 옛.get(String(it.sid));
+    if(o && Object.keys(몸).some(f => (o[f] == null ? null : (f === 'kg' ? Number(o[f]) : o[f])) !== (몸[f] == null ? null : 몸[f])))
+      await sv(spatch('routine_items', 'id=eq.' + encodeURIComponent(it.sid), 몸), '루틴 저장'); }
+  if(새.length){
+    const 받 = await sv(spost('routine_items', 새.map(x => x[1]), { ret:true }), '루틴 저장');
+    (받 || []).forEach((z, k) => { if(새[k]) 새[k][0].sid = z.id; }); }
+  r.known = new Set(r.items.filter(it => it.sid != null).map(it => String(it.sid)));
 }
 function tEx(){
   /* 2026-10-13 디자인 새 안 — 종목마다 큰 상자 + 글줄 나열(372종목이 끝없이) → 검색 칸 + 부위 칩 + 접힌 줄. 줄을 누르면 하는 법이 펼쳐진다.
@@ -17302,6 +17327,7 @@ document.addEventListener('touchend', e => { if(!밀기) return; const m = 밀�
 /* 지우는 손잡이 → [묻는 말, 단추 글]. ⛔ 이미 제 확인 창을 가진 것(rdel · wdel · goaldel · bpdel · cancel · dayunpost · cycoff · agoff · pdel · psdel · pidel · unfdel)은 넣지 않는다 — 두 번 묻게 된다 */
 const 지움확인 = {
   bpx:['칠한 것을 모두 삭제할까요?', '모두 삭제'],
+  cbmphx:['이 메모에서 사진을 삭제할까요?', '삭제'],      /* 신체 변화 메모 사진 (12/08 지움확인창) */
   fdelgo:['이 음식을 삭제할까요?', '삭제'], mealdel:['이 식단 사진을 삭제할까요?', '삭제'], rdelitem:['루틴에서 이 종목을 삭제할까요?', '삭제'],
   delcm:['이 피드백을 삭제할까요?<br>회원 화면에서도 사라집니다.', '삭제'], unask:['피드백 요청을 취소할까요?', '요청 취소'], bldel:['이 날의 인바디 기록을 삭제할까요?', '삭제'],
   wsdel:['이 세트를 삭제할까요?', '삭제'], kpdel:['이 세트를 삭제할까요?', '삭제'], pldel:['이 종목을 삭제할까요?', '삭제'], spdel:['이 종목을 삭제할까요?', '삭제'], clearpick:['추가한 종목을 전부 비울까요?', '전부 비우기'], pcdel:['이 댓글을 삭제할까요?<br>달린 답글도 같이 삭제돼요', '삭제'],
