@@ -6140,7 +6140,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '619';
+const BUILD = '620';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -11853,11 +11853,11 @@ function 피드백몸(){ const F = S.fx, tr = S.who === 'tr', mid = tr ? subj() 
     const 첫 = (q && L.map(o => 피문장(o.tx).find(x => 정규(x).includes(정규(q)))).find(Boolean)) || 피문장(L[0].tx)[0] || '';
     return `<div class="fx-card${열 ? ' open' : ''}"><button class="fx-hd" data-act="fxo:${열 ? 1 : 0}:${esc(k)}"><span class="pic">${카드그림(e)}</span><span class="mt"><b>${피칠(exName(L[0].ex, L[0].va), q)}${n새 ? `<u>${tr ? '안 읽음' : 'new'} ${n새}</u>` : ''}${요.length ? `<u>요청 ${요.length}</u>` : ''}</b><small>${esc(e.p || '')} · 피드백 ${트.length} · 최근 ${날(L[0])}</small>${열 ? '' : `<span class="pv">${피칠(첫, q)}</span>`}</span><em>⌄</em></button>
       ${열 ? `<div class="fx-list">${피뿌리들(L).map(o => { const 줄 = 피문장(o.tx), 갈 = o.k === 't' ? 'fxm:' + o.c.id : 'exd:' + o.ex + ':' + o.va;      /* 615 */
-        return `<div class="fx-it${o.k === 'm' ? ' ask' : ''}"><div class="when">${날(o)} · ${o.k === 't' ? esc((o.c.tr || '').trim()) + ' 트레이너' : '회원 요청'}${o.k === 't' && (tr ? !o.c.read : 새.has(o.c.id)) ? ` · <span class="nw">${tr ? '안 읽음' : '새 글'}</span>` : ''}</div><p class="k1">${피칠(줄[0] || (o.k === 'm' ? '이 종목 봐 주세요' : ''), q)}</p>${줄.slice(1).map(x => `<p class="k2">${피칠(x, q)}</p>`).join('')}${o.k === 't' ? g12자료(o.c) + (tr ? `<div class="g146fa">${o.c.ed ? '<small>수정됨</small>' : ''}<button data-act="fxadd:${esc(o.c.id)}">추가로 보내기</button>${(o.c.tr || '').trim() === TRAINER ? `<button data-act="fxme:${esc(o.c.id)}">수정</button>` : ''}</div>` : '') : `<button class="go" data-act="${갈}">종목 보기 ›</button>`}${피덧(L, o)}</div>`; }).join('')}</div><button class="fx-fold" data-act="fxo:1:${esc(k)}">접기 ⌃</button>` : ''}</div>`; }).join('') }; }
+        return `<div class="fx-it${o.k === 'm' ? ' ask' : ''}"><div class="when">${날(o)} · ${o.k === 't' ? esc((o.c.tr || '').trim()) + ' 트레이너' : '회원 요청'}${o.k === 't' && (tr ? !o.c.read : 새.has(o.c.id)) ? ` · <span class="nw">${tr ? '안 읽음' : '새 글'}</span>` : ''}</div><p class="k1">${피칠(줄[0] || (o.k === 'm' ? '이 종목 봐 주세요' : ''), q)}</p>${줄.slice(1).map(x => `<p class="k2">${피칠(x, q)}</p>`).join('')}${o.k === 't' ? g12자료(o.c) + (tr ? `<div class="g146fa">${o.c.ed ? '<small>수정됨</small>' : ''}<button data-act="fxadd:${esc(o.c.id)}">추가로 보내기</button>${(o.c.tr || '').trim() === TRAINER ? `<button data-act="fxme:${esc(o.c.id)}">수정</button><button data-act="delcm:${esc(o.c.id)}">삭제</button>` : ''}</div>` : '') : `<button class="go" data-act="${갈}">종목 보기 ›</button>`}${피덧(L, o)}</div>`; }).join('')}</div><button class="fx-fold" data-act="fxo:1:${esc(k)}">접기 ⌃</button>` : ''}</div>`; }).join('') }; }
 const 피뿌리 = (L, c) => { let x = c, n = 0; while(x && x.re && n++ < 20){ const 위 = L.find(o => o.k === 't' && o.c.id === x.re); if(!위) break; x = 위.c; } return x; };      /* 추가로 보낸 것의 맨 처음 피드백 */
 const 피뿌리들 = L => L.filter(o => !(o.k === 't' && 피뿌리(L, o.c) !== o.c));
 function 피덧(L, o){ if(o.k !== 't') return ''; const tr = S.who === 'tr', 덧 = L.filter(x => x.k === 't' && x.c !== o.c && 피뿌리(L, x.c) === o.c).sort((a, b) => String(a.ts).localeCompare(String(b.ts)));
-  return 덧.map(x => { const d = String(x.c.ts || '').slice(0, 10) || 피드백날(x.c), 줄 = 피문장(x.tx);      /* 추가는 보낸 날 (수업 날 아님) */ return `<div class="g146sub"><div class="when">↳ ${+d.slice(5, 7)}/${+d.slice(8, 10)} 추가 · ${esc((x.c.tr || '').trim())} 트레이너${x.c.ed ? ' · 수정됨' : ''}</div>${줄.map((t, i) => `<p class="${i ? 'k2' : 'k1'}">${esc(t)}</p>`).join('')}${g12자료(x.c)}${tr && (x.c.tr || '').trim() === TRAINER ? `<div class="g146fa"><button data-act="fxme:${esc(x.c.id)}">수정</button></div>` : ''}</div>`; }).join(''); }
+  return 덧.map(x => { const d = String(x.c.ts || '').slice(0, 10) || 피드백날(x.c), 줄 = 피문장(x.tx);      /* 추가는 보낸 날 (수업 날 아님) */ return `<div class="g146sub"><div class="when">↳ ${+d.slice(5, 7)}/${+d.slice(8, 10)} 추가 · ${esc((x.c.tr || '').trim())} 트레이너${x.c.ed ? ' · 수정됨' : ''}</div>${줄.map((t, i) => `<p class="${i ? 'k2' : 'k1'}">${esc(t)}</p>`).join('')}${g12자료(x.c)}${tr && (x.c.tr || '').trim() === TRAINER ? `<div class="g146fa"><button data-act="fxme:${esc(x.c.id)}">수정</button><button data-act="delcm:${esc(x.c.id)}">삭제</button></div>` : ''}</div>`; }).join(''); }
 const 피자료글 = c => [(+c.pics || 0) ? '사진' + (+c.pics > 1 ? ' ' + c.pics : '') : '', (+c.vids || 0) ? '영상' + (+c.vids > 1 ? ' ' + c.vids : '') : ''].filter(Boolean).join(' · ');
 const 인용 = id => { const o = (D.cm || []).find(x => x.id === id); if(!o) return '<span class="g146q gone">삭제된 피드백</span>';
   const m = (o.media || [])[0]; return `<span class="g146q">${m && m.kind === 'photo' ? `<img src="${esc(phURL(m.path))}" alt="">` : ''}<span><b>${esc(exName(o.ex, o.va))} · ${esc(피드백날(o).slice(5).replace('-', '/'))}</b>${esc(String(o.tx || '').split(String.fromCharCode(10))[0].slice(0, 40))}${m && m.kind !== 'photo' ? ' · 영상' : ''}</span></span>`; };
@@ -11869,7 +11869,7 @@ function 피드백한건(cid){ const c = (D.cm || []).find(x => x.id === cid); i
     return `<div class="h2">${esc(exName(c.ex, c.va))} <small>${esc(피드백날(c).slice(5).replace('-', '/'))} · ${esc((c.tr || '').trim())} 트레이너${c.ed ? ' · 수정됨' : ''}</small></div>
       ${추가만 ? 인용(c.id) : c.re ? 인용(c.re) : ''}
       ${추가만 ? '' : S.fxEd === c.id ? 수정칸(c, K) : `<div class="g145md">${g12자료(c)}</div>
-      <div class="g146tx"><div class="g145tx">${esc(c.tx || '')}</div>${tr && (c.tr || '').trim() === TRAINER ? `<button data-act="fxed:${esc(c.id)}">수정</button>` : ''}</div>`}
+      <div class="g146tx"><div class="g145tx">${esc(c.tx || '')}</div>${tr && (c.tr || '').trim() === TRAINER ? `<button data-act="fxed:${esc(c.id)}">수정</button><button data-act="delcm:${esc(c.id)}">삭제</button>` : ''}</div>`}
       ${tr ? `${S.g93done === K ? '<div class="g93ok"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>올렸어요 · 회원 앱 피드백에 보여요</div>' : ''}
       ${S.fxEd === c.id ? '' : `<div class="g145lb">추가로 보내기</div>${붙 ? 붙인것(K) : ''}
       <div class="g93box"><textarea data-k="cm:${K}" placeholder="이 피드백에 덧붙일 내용"></textarea>
@@ -17070,10 +17070,14 @@ async function 루틴쓰기(rid){
   const r=rOf(rid); if(!r) return;
   const 서버 = await sv(sget('routine_items?select=*&routine_id=eq.' + encodeURIComponent(rid) + '&order=sort'), '루틴 확인');
   if(!Array.isArray(서버)) return;
-  const 서id = new Set(서버.map(x => String(x.id)));
-  if(!r.known){      /* 이 폰에서 막 만든 루틴 — 서버 줄을 순서대로 짝짓는다 */
-    r.known = new Set(); 서버.forEach((x, k) => { const it = r.items[k]; if(it && !it.sid && VID(it.ex, it.va) === x.variant_id){ it.sid = x.id; r.known.add(String(x.id)); } }); }
-  const 모름 = 서버.filter(x => !r.known.has(String(x.id))), 사라짐 = r.items.filter(it => it.sid != null && !서id.has(String(it.sid)));
+  const 서id = new Set(서버.map(x => String(x.id))), 앎 = r.known || new Set();
+  /* 12/09 요청함 60d623b1 곽준형 「루틴표에 종목 넣고 수정하면 반영이 안 됨」 — 619 는 종목 추가 · 복제 길이 서버 번호(sid)를 안 남겨 「다른 곳에서 바뀜」으로 잘못 보고 고친 것을 버렸다
+     ① 이 루틴에서 안 받은 번호(복제해 온 다른 루틴 번호)는 번호 없는 것으로 · ② 번호 없는 종목은 서버의 모르는 줄과 종목이 같으면 짝지어 받아들인다 · ③ 그래도 남는 모르는 줄 · 사라진 줄만 「다른 곳에서 바뀜」 */
+  r.items.forEach(it => { if(it.sid != null && !앎.has(String(it.sid))) delete it.sid; });
+  let 모름 = 서버.filter(x => !앎.has(String(x.id)));
+  r.items.forEach(it => { if(it.sid != null) return; const k = 모름.findIndex(x => x.variant_id === VID(it.ex, it.va)); if(k >= 0){ it.sid = 모름[k].id; 앎.add(String(모름[k].id)); 모름.splice(k, 1); } });
+  r.known = 앎;
+  const 사라짐 = r.items.filter(it => it.sid != null && !서id.has(String(it.sid)));
   if(모름.length || 사라짐.length){
     r.items = 서버.map(i => { const [ex, va] = splitV(i.variant_id); return { ex, va, kg: i.kg == null ? null : Number(i.kg), reps:i.reps, sets:i.sets, rest:i.rest, sid:i.id }; });
     r.known = new Set(서id); toast('다른 곳에서 바뀐 루틴이라 새로 불러왔어요\n방금 고친 것은 다시 해 주세요'); render(); return; }
@@ -18223,7 +18227,8 @@ document.addEventListener('click', async ev=>{
       const i=D.cm.findIndex(c=>c.id===cid); if(i<0) return;
       D.cm.splice(i,1);
       sv(sdel('comments','id=eq.'+cid), '피드백 삭제');
-      save(); toast('삭제했어요'); drawSheet(); render(); return; }
+      if(S.fxEd === cid) S.fxEd = null;
+      save(); toast('삭제했어요'); if(document.querySelector('#sheetbox [data-act="fxed:' + cid + '"]')) closeSheet(); else drawSheet(); render(); return; }      /* 620 · 보던 피드백을 지우면 창 닫기 */
     case 'ask': { if(!요청켬(S.mid)) return;
       const [ex,va]=rest, K=ex+'|'+va;
       const ta=document.querySelector('textarea[data-k="ask:'+K+'"]');
