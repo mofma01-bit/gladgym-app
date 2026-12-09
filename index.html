@@ -6140,7 +6140,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '620';
+const BUILD = '621';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -7831,6 +7831,10 @@ function 획그리기(c, o, 비){ c.save(); c.lineCap = c.lineJoin = 'round'; c.
   else if(o.t === 'text'){ c.font = 꾸밈글꼴(o, 비); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = Math.max(4, (22 + o.s * 3) * .16 * (비 || 1)); c.strokeStyle = o.c === '#111111' ? '#fff' : '#000'; c.strokeText(o.txt, o.x, o.y); c.fillText(o.txt, o.x, o.y); }
   c.restore(); }
 function att(k){ S.att=S.att||{}; return S.att[k]||(S.att[k]={}); }
+/* 621 · 붙인 사진 · 영상은 회원마다 따로 — 창을 연 회원이 받는 사람. 다른 회원 같은 종목 창을 열면 앞 회원 것은 따로 두었다가 그 회원 창에서 다시 보인다 (12/09 대표 「사람 이름이 써 있는데 다르게 가는 게 무슨 말」) */
+function 붙임주인맞춤(K, mid){ if(!mid) return; S.attMid = S.attMid || {}; S.attBox = S.attBox || {}; const 전 = S.attMid[K]; if(전 === mid) return; const A = att(K);
+  if(전 && (A.files || []).length) S.attBox[전 + '#' + K] = { files: A.files, wid: (S.attWid || {})[K] || null };
+  const 내 = S.attBox[mid + '#' + K]; S.att[K] = { files: 내 ? 내.files : [] }; S.attWid = S.attWid || {}; if(내 && 내.wid) S.attWid[K] = 내.wid; else delete S.attWid[K]; if(내) delete S.attBox[mid + '#' + K]; S.attMid[K] = mid; }
 /* 붙인 것 — 사진·영상을 **붙인 차례 한 줄**로 둔다. 그 차례대로 올리고, 그 차례대로 넘겨 본다 */
 function 붙인것(K){
   const fs = att(K).files || [];
@@ -7887,7 +7891,7 @@ function 첨부고르기(종, K, 찍기){
   inp.addEventListener('change', async () => {
     const fs = Array.from(inp.files||[]); inp.remove();
     if(!fs.length) return;
-    const A = att(K); A.files = A.files || []; (S.attMid = S.attMid || {})[K] = (live() || {}).mid || S.subj || S.mid;
+    const A = att(K); A.files = A.files || []; if(!(S.attMid || {})[K]) (S.attMid = S.attMid || {})[K] = S.subj || S.mid;      /* 621 · 받는 회원은 연 창이 정한다(붙임주인맞춤) — 기록 중인 회원 · 목록 첫 줄로 가던 것 (12/09 강O길 사고) */
     try{
       const 사진들 = 종==='both' ? fs.filter(f => !/^video\//.test(f.type)) : 종==='pic' ? fs : [], 영상들 = fs.filter(f => !사진들.includes(f));
       {
@@ -10551,7 +10555,7 @@ async function 지난줄(o, 값){ const 나 = 나선생();
   if(o.row){ await spatch('ex_feedback', 'id=eq.' + encodeURIComponent(o.row.id), 값); Object.assign(o.row, 값); return; }
   const 줄 = Object.assign({ id:crypto.randomUUID(), ex_id:지난.exid, body:o.body, owner:나, src:'즐겨찾기', stars:[] }, 값); await spost('ex_feedback', [줄]); (D.exfb = D.exfb || []).push(줄); }
 function sheetExDesc(exid, vk, mid){
-  mid = mid || S.mid;
+  mid = mid || S.mid; 붙임주인맞춤(exid + '|' + vk, mid);
   if(S.cmIdx) delete S.cmIdx[exid + '|' + vk];      /* 창을 열 때마다 가장 최근 피드백부터 */
   const e=exOf(exid);
   openSheet(()=>{
@@ -11862,6 +11866,7 @@ const 피자료글 = c => [(+c.pics || 0) ? '사진' + (+c.pics > 1 ? ' ' + c.pi
 const 인용 = id => { const o = (D.cm || []).find(x => x.id === id); if(!o) return '<span class="g146q gone">삭제된 피드백</span>';
   const m = (o.media || [])[0]; return `<span class="g146q">${m && m.kind === 'photo' ? `<img src="${esc(phURL(m.path))}" alt="">` : ''}<span><b>${esc(exName(o.ex, o.va))} · ${esc(피드백날(o).slice(5).replace('-', '/'))}</b>${esc(String(o.tx || '').split(String.fromCharCode(10))[0].slice(0, 40))}${m && m.kind !== 'photo' ? ' · 영상' : ''}</span></span>`; };
 function 피드백한건(cid){ const c = (D.cm || []).find(x => x.id === cid); if(!c) return; const tr = S.who === 'tr', K = c.ex + '|' + c.va;
+  if(tr) 붙임주인맞춤(K, c.mid);      /* 621 */
   if(tr && c.wid){ S.attWid = S.attWid || {}; S.attWid[K] = c.wid; }      /* 보내면 같은 수업(그날)에 이어 붙는다 */
   if(tr){ S.cmRe = S.cmRe || {}; S.cmRe[K] = c.id; }      /* 보내면 이 피드백에 「답장」 (616) */
   if(S.fxEd !== c.id){ S.fxEd = null; S.fxRm = []; }
@@ -18125,7 +18130,7 @@ document.addEventListener('click', async ev=>{
       const 묶 = {}; 쓸.forEach(r => (묶[r.k] = 묶[r.k] || []).push(r)); let 보낸 = 0, 붙인 = 0;
       try{ for(const k2 of Object.keys(묶)){ const [ex, va] = k2.split('|'), rs = 묶[k2], tx = rs.map(r => String(r.tx || '').trim()).filter(Boolean).join('\n'), 파일 = rs.map(r => ({ kind:r.kind, blob:r.blob, ext:r.ext, url:r.url }));
           if(tx || !몰아종목(b).some(o => o.ex + '|' + o.va === k2)){ await 피드백보내기(b.mid, ex, va, tx, 파일, b.wid); 보낸++; }      /* 기록에 없는 종목 = 붙여 둘 종목 창이 없으니 글이 없어도 바로 보냄 (2026-11-04) */
-          else { const A = att(k2); A.files = (A.files || []).concat(파일); (S.attWid = S.attWid || {})[k2] = b.wid; (S.attMid = S.attMid || {})[k2] = b.mid; 붙인++; } }      /* 글 없는 종목 = 그 종목 창에 붙어 기다림 */
+          else { 붙임주인맞춤(k2, b.mid); const A = att(k2); A.files = (A.files || []).concat(파일); (S.attWid = S.attWid || {})[k2] = b.wid; (S.attMid = S.attMid || {})[k2] = b.mid; 붙인++; } }      /* 글 없는 종목 = 그 종목 창에 붙어 기다림 */
         await 몰아기록에넣기(b, Object.keys(묶));
         S.bulk = null; closeSheet(); toast((보낸 ? 보낸 + '종목 보냈어요' : '') + (보낸 && 붙인 ? '\n' : '') + (붙인 ? 붙인 + '종목은 종목 창에 붙여 뒀어요 · 인용해서 보내 주세요' : '')); render(); }
       catch(e){ b.중 = false; 몰아창(); toast('올리지 못했어요\n' + 오류말(e)); } return; }
