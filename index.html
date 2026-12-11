@@ -6230,7 +6230,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '622';
+const BUILD = '623';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6340,7 +6340,9 @@ async function sget(q){
   if(RP묶음){ const t = q.split('?')[0]; if(Array.isArray(RP묶음[t])) return RP묶음[t]; if(!사전표들.includes(t)) return []; }
   const r = await 수파fetch(SB_URL + '/rest/v1/' + q, { headers: SB_H, cache: 'no-store' });
   if(!r.ok) throw new Error(await r.text());
-  return r.json();
+  const j = await r.json();
+  if(Array.isArray(j) && j.length === 1000 && !/[?&](limit|offset)=/.test(q)){ console.warn('1000줄 — 마저 받음', q.split('?')[0]); return 전부받기(q.includes('?') ? q : q + '?select=*'); } /* 12/12 1000줄 잘림 막기(루틴 겹침 · A100) — 한도 없이 읽었는데 딱 1000줄이면 잘린 것 → 나머지를 저절로 마저 받는다. 어떤 표 · 앞으로 생길 표도 */
+  return j;
 }
 async function spost(t, rows, opt){
   if(RP묶음) return null;      /* 로그인 없이 연 리포트 한 장은 아무것도 쓰지 않는다 — 묶음에 없는 자료(배지 등)를 「없다」고 보고 다시 쓰려 했다(2026-10-14 실측 409) */
@@ -6841,8 +6843,14 @@ async function 미완서버맞춤(w){ let 있나 = true;
   try{ const r = await sget('workouts?select=id&id=eq.' + encodeURIComponent(w.id)); 있나 = !!(r && r.length); }catch(e){}
   if(!있나){ await sv(spost('workouts', [{ id:w.id, member_id:w.mid, on_date:w.date || TODAY, kind:w.kind, routine_id:w.rid || null, title:w.title, dur:0, done:false }]), '지워진 운동 다시 만들기'); w.items.forEach(it => { it._id = null; }); }
   for(let i = 0; i < w.items.length; i++) await svItem(i); }
+/* 기록지킴 — 하던 운동을 치우는 길은 이것 하나. 고치던 지난 기록이면 이번에 새로 넣은 종목만 치우고 원래 기록(번호 · 회원 · 종목 · 세트)은 그대로 둔다 */
+async function 라이브지움(w, 왜){ if(!w) return '';
+  if(w.고침원){ const 옛 = new Set(w.고침원.items || []), 새 = (w.items || []).map(it => it._id).filter(x => x && !옛.has(x));
+    if(새.length) await sv(sdel('workout_items', 'id=in.(' + 새.join(',') + ')'), '고치다 만 종목 정리'); if(D.live && D.live.id === w.id) D.live = null; save(); return '원래'; }
+  if(D.live && D.live.id === w.id) D.live = null; D.workouts = D.workouts.filter(x => x.id !== w.id); save(); await sv(sdel('workouts', 'id=eq.' + w.id), 왜); return '지움'; }
+const 숫자있나 = w => (w && w.items || []).some(it => (it.sets || []).some(s => s.done)) || (D.cm || []).some(c => c.wid === (w && w.id));      /* 기록지킴 — 「기록이 된 것」 = 끝낸 세트(플래너는 횟수를 적으면 끝냄) 또는 피드백. 루틴에서 미리 채운 무게는 기록이 아니다(무효 기준 그대로) */
 function 미완묻기(w){
-  if(!끝낸세트(w) && !유안끝(w).length){ const id = w.id; D.live = null; D.workouts = D.workouts.filter(x => x.id !== id); save(); sv(sdel('workouts','id=eq.'+id), '시작만 한 운동 삭제'); S.미완 = null;
+  if(!끝낸세트(w) && !유안끝(w).length && (!숫자있나(w) || w.고침원)){ 라이브지움(w, '시작만 한 운동 삭제'); S.미완 = null;      /* 기록지킴 — 숫자 · 피드백이 하나라도 있으면 저절로 안 지우고 아래에서 묻는다 */
     if(S.screen==='workout' || S.screen==='t_live') 미완나가기(); else render(); return; }
   if(S.미완 === w.id && $('#sheet').classList.contains('open')) return;
   S.미완 = w.id;
@@ -10013,7 +10021,8 @@ function 시계멈춤(w){ if(!w || !w.startAt) return;
   w.pausedAt = null; save(); toast('시간을 다시 잽니다'); render(); }
 async function newLive(title, items, kind, rid, mid, by, 기록날, 고침){
   if(!기록날 && 오늘날() !== TODAY){ toast('날짜가 바뀌어 새로 불러와요\n다시 눌러 주세요'); setTimeout(() => location.reload(), 700); return; }      /* A088 — 어제 날짜로 기록이 생기지 않게 (12/05) */
-  const id='w'+Date.now();
+  const 원 = 고침 && S.고침원 && S.고침원.mid === (mid || S.mid) ? S.고침원 : null; S.고침원 = null;
+  const id = 원 ? 원.id : 'w'+Date.now();      /* 기록지킴 — 지난 기록 수정은 그 기록 그대로 */
   mid = mid || S.mid;
   /* 직원(트레이너 · 대표)이 로그인해서 만든 기록은 무조건 「수업」 — 회원 화면 경로(빈 운동 · 루틴 · 지난 운동 · 종목 담기)로 들어와도 (2026-10-23 대표 「트레이너가 로그인해서 기록하는데 개인운동 기록을 왜 물어 무조건 수업이지」 · 김O은 기록이 개인운동이라 리포트가 안 나갔다) */
   const 직원기록 = 직원화면();
@@ -10025,13 +10034,14 @@ async function newLive(title, items, kind, rid, mid, by, 기록날, 고침){
   D.live={ id, mid, title, kind:kd, rid:rid||null, date:TODAY, startAt:t0, born:Date.now(), items, cur:0,
            by:by||'회원', begun: items.length>0, mine:true };   /* 담기만 한 상태면 아직 시작 전 */
   if(기록날) D.live.기록날 = 기록날;
-  if(고침) D.live.고침 = true;      /* 지난 기록 수정 — 띠 「지난 기록 수정 중」 */
+  if(고침) D.live.고침 = true;
+  if(원) D.live.고침원 = 원;      /* 지난 기록 수정 — 띠 「지난 기록 수정 중」 */
   if(!t0) items.forEach(it=>{ it.startAt = null; });
   save(); go(items.length || by === '트레이너' ? 'workout' : 'pick');      /* 빈 수업 = 종목 선택 말고 기록 화면(그림 · 무게 표)부터 (2026-11-05 대표 시안 ⑦ 「빈 종목으로 수업 시작 누르면 그 페이지가 뜨도록 · 임의로 올려서 바로 등록할 수도 있으니까」) */
-  await sv(spost('workouts',[Object.assign({ id, member_id:mid, on_date:TODAY, kind:D.live.kind,
+  if(!원) await sv(spost('workouts',[Object.assign({ id, member_id:mid, on_date:TODAY, kind:D.live.kind,
     routine_id:rid||null, title, dur:0, done:false }, 기록날 ? { rec_date:기록날 } : {}, 기록자칸 && 직원기록 ? { by_name:TRAINER } : {})]), '운동 시작');      /* 110단계 — 어떤 길로 닫혀도 데이터베이스가 on_date 를 rec_date 로 맞춘다 */
   for(let i=0;i<items.length;i++) await svNewItem(i);
-  D.workouts.unshift({ id, mid, date:TODAY, kind:D.live.kind, rid:rid||null, title, dur:0, done:false, by_name: 직원기록 ? TRAINER : '',
+  if(!원) D.workouts.unshift({ id, mid, date:TODAY, kind:D.live.kind, rid:rid||null, title, dur:0, done:false, by_name: 직원기록 ? TRAINER : '',
     items: items.map(it=>({ _id:it._id, ex:it.ex, va:it.va, sec:0, locked:false, sets:[] })) });
   save(); render();
 }
@@ -17097,11 +17107,10 @@ function sheetStartSession(mid, 고침){
   openSheet(() => 시작창그림(mid)); }
 /* 지난 기록 수정 = 수업 시작 창 → 기록 화면 하나 (2026-11-16 대표 「매번 다른 화면이 뜨지 않게 · 수업 시작과 동일 · 수정 중이라는 사실만 잊지 않게」 · 앱_제작북 2-4) */
 const 고침기록 = mid => { const o = S.ss && S.ss.mid === mid ? S.ss : null; return (o && o.고침 && D.workouts.find(w => w.id === o.고침)) || null; };
-async function 고침준비(mid){ const 고 = 고침기록(mid); if(!고) return null;      /* 루틴 · 지난 기록 · 빈 운동으로 다시 적기 — 적힌 종목이 있으면 묻고 옛 기록을 지운다(같은 날짜로 새로 적음) */
-  if(세트있나(고)){ const 이름 = 고.items.filter(it => it.sets && it.sets.length).map(it => exName(it.ex, it.va)).join(' · ');
-    if(!await 물어(dateTxt(고.date) + ' 수업을 다시 기록할까요?' + String.fromCharCode(10) + '지금 기록된 ' + 이름 + ' 은(는) 삭제돼요', '다시 기록')) return false; }
-  S.ss.고침 = null; D.workouts = D.workouts.filter(x => x.id !== 고.id); await sv(sdel('workouts', 'id=eq.' + 고.id), '지난 기록 다시 기록'); return 고; }
-const 빈기록지움 = (mid, 날) => { if(!날) return; D.workouts.filter(w => w.mid === mid && w.date === 날 && !세트있나(w) && !(D.live && D.live.id === w.id)).forEach(w => { D.workouts = D.workouts.filter(x => x.id !== w.id); sv(sdel('workouts', 'id=eq.' + w.id), '빈 기록 지움'); }); };      /* 그날 빈 기록만 있던 날에 새로 적으면 빈 것은 지운다 */
+async function 고침준비(mid){ const 고 = 고침기록(mid); if(!고) return null;      /* 기록지킴 (12/12 대표 「1:1 치환 · 기록이 됐는데 사라지는 건 사고」) — 옛 기록을 지우지 않는다. 같은 기록(같은 번호 · 같은 회원)을 그 자리에서 고치고, 마칠 때만 옛 종목을 새 종목으로 바꾼다 · 그만두면 원래 그대로 */
+  if(고.mid !== mid){ toast('다른 회원 기록이에요' + String.fromCharCode(10) + '회원 화면에서 다시 열어 주세요'); return false; }
+  S.ss.고침 = null; S.고침원 = { id:고.id, mid:고.mid, items:(고.items || []).map(it => it._id).filter(Boolean) }; return 고; }
+const 빈기록지움 = (mid, 날) => { if(!날) return; D.workouts.filter(w => w.mid === mid && w.date === 날 && !w.done && !세트있나(w) && !숫자있나(w) && !(D.live && D.live.id === w.id))      /* 기록지킴 12/12 — 마친 기록은 세트를 아직 못 받아 와 비어 보여도 지우지 않는다(최O미 12/10 · 리포트까지 나간 기록) */.forEach(w => { D.workouts = D.workouts.filter(x => x.id !== w.id); sv(sdel('workouts', 'id=eq.' + w.id), '빈 기록 지움'); }); };      /* 그날 빈 기록만 있던 날에 새로 적으면 빈 것은 지운다 */
 /* ══ 끝난 기록 수정 — 아래 창에서 그 자리에서 (2026-11-25 대표) ══
    시계 · 「기록 중」 없이 숫자만 · 웨이트 = 세트마다 kg · 회 · 유산소 = 분 · 속도 · 경사(경사 있는 기구만 · 유산소의 kg 칸 = 경사)
    저장 = 확인 창 → 바뀐 종목만 workout_sets 를 지우고 다시 적음(svItem 과 같은 꼴) · 운동 시간 · 날짜는 그대로 */
@@ -17967,6 +17976,7 @@ document.addEventListener('click', async ev=>{
       S.exn = null; closeSheet(); toast('삭제했어요'); render(); return; }
     case 'rpart': S.pickPart=rest[0]; render(); return;
     case 'raddv': { const [rid,ex,va]=rest, r=rOf(rid); if(!r) return;
+      if(r.items.some(x => x.ex === ex && x.va === va) && !await 물어('이미 들어 있는 종목이에요' + String.fromCharCode(10) + '한 번 더 넣을까요?', '한 번 더 넣기')) return;      /* 12/12 루틴 겹침(같은 종목 3~4번) — 두 번째부터는 묻는다 */
       { const 유 = exOf(ex).cardio, 지 = r.mid && !유 ? 지난한것(r.mid, ex, va) : null;      /* 가짜 숫자를 넣지 않는다 — 지난 기록이 있으면 그것, 없으면 빈칸 */
         const 흔 = f => { const c = {}; r.items.forEach(x => { if(!빈값(x[f]) && !exOf(x.ex).cardio) c[x[f]] = (c[x[f]]||0) + 1; }); const k = Object.keys(c).sort((a,b)=>c[b]-c[a])[0]; return k == null ? null : +k; };
         r.items.push({ ex, va, kg: 유 ? 0 : (지 ? 지.kg : null), reps: 유 ? null : (지 ? 지.reps : null), sets: 흔('sets') || 3, rest: 흔('rest') == null ? 60 : 흔('rest') }); }
@@ -19401,7 +19411,7 @@ document.addEventListener('click', async ev=>{
       sv(spatch('workouts','id=eq.'+rec.id,{ done:false }), '이어서 하기');
       save(); toast('이어서 하실 수 있어요'); go('workout'); return; }
     case 'unfm': { const w = live(), it = w && w.items[+rest[0]]; if(!it || !it.cs) return; S.미완분 = S.미완분 || {}; S.미완분[w.id + ':' + rest[0]] = Math.max(1, Math.min(300, 유미완분(w, it) + Number(rest[1]))); drawSheet(); return; }
-    case 'unfsave': { const w=live(); if(!w) { closeSheet(); return; }
+    case 'unfsave': { const w=live(); if(!w) { closeSheet(); return; } if(w.고침원){ S.미완 = null; closeSheet(); return finish(); }      /* 기록지킴 — 고치던 기록은 마치기와 같은 길(옛 종목 1:1 치환) */
       { const 유 = 유안끝(w); if(유.length){ 유.forEach(it => 유미완맺기(w, it)); await 미완서버맞춤(w); } }      /* 종료를 안 누른 유산소 = 고른 분으로 세트를 만들어 저장 (11/20) */
       const dur = 접기(w, '끝내지 못한 운동 저장');
       { const i = D.workouts.findIndex(x => x.id === w.id); if(i < 0) D.workouts.unshift(w); else if(D.workouts[i] !== w) D.workouts[i] = w; }   /* 목록의 사본이 따로 있으면 접은 것으로 바꿔 끼운다 — 안 그러면 시간이 비었다 */
@@ -19411,9 +19421,8 @@ document.addEventListener('click', async ev=>{
         <div style="display:flex;gap:9px"><button class="btn main" style="flex:1" data-act="unfback">돌아가기</button>
         <button class="btn ghost" style="flex:1;color:#b5442f;border-color:#cdaaa2" data-act="cancel">삭제</button></div>`); return;
     case 'unfback': { const w=live(); S.미완 = null; closeSheet(); if(w) 미완묻기(w); return; }
-    case 'cancel': { const id=live()&&live().id; S.미완 = null; closeSheet();
-      D.live=null; save();
-      if(id){ D.workouts=D.workouts.filter(x=>x.id!==id); sv(sdel('workouts','id=eq.'+id), '운동 삭제'); }
+    case 'cancel': { const lw = live(), id = lw && lw.id; S.미완 = null; closeSheet();
+      if(lw) 라이브지움(lw, '운동 삭제'); else { D.live=null; save(); }      /* 기록지킴 — 고치던 지난 기록이면 원래 그대로 */
       toast('운동을 취소했어요');
       /* ⛔ 자취에 「운동 중」 화면이 남아 있으면 뒤로가기가 거기로 가고, 기록이 없으니 **회원 홈**이 그려졌다(2026-10-05 대표).
          지운 기록으로 돌아갈 일은 없다 — 자취를 비우고 트레이너 「오늘」 위에 회원 화면을 올린다 */
@@ -19613,16 +19622,15 @@ async function finish(){
     catch(e){ console.warn('트레이너 메모 저장 실패', e); setTimeout(() => 이동안내('트레이너 메모를 저장하지 못했어요', '피드백에서 다시 남길 수 있어요', '피드백으로 이동', 'go:t_feed'), 400); } }
   if(!done.length){
     /* 저장할 세트도 피드백도 없으면 — 저절로 지우고 나가지 않는다 · 묻고 「기록 삭제하고 나가기」 눌러야 나감 · 아니면 기록 화면 그대로 (2026-11-05 14:03 대표 「창이 넘어가지 말고 · 기록 삭제하고 나가기로 해야 나가지게 · 기록이 안 되고 끝내지 말고」) */
-    if(!await 물어('저장할 세트가 없어요' + String.fromCharCode(10) + '종목을 추가해 기록하거나 이 기록을 삭제하고 나가 주세요', '기록 삭제하고 나가기')) return;
-    await sv(sdel('workouts','id=eq.'+w.id), '운동 삭제');
-    D.workouts=D.workouts.filter(x=>x.id!==w.id);
-    D.live=null; save(); toast('기록을 삭제했어요');
+    if(w.고침원){ if(!await 물어('저장할 세트가 없어요' + String.fromCharCode(10) + '나가면 원래 기록은 그대로 있어요', '수정 그만두기')) return; await 라이브지움(w, '수정 그만둠'); toast('원래 기록 그대로예요'); }      /* 기록지킴 */
+    else { if(!await 물어('저장할 세트가 없어요' + String.fromCharCode(10) + '종목을 추가해 기록하거나 이 기록을 삭제하고 나가 주세요', '기록 삭제하고 나가기')) return;
+    await 라이브지움(w, '운동 삭제'); toast('기록을 삭제했어요'); }
     if(S.who==='tr'){ S.tmid=w.mid; S.subj=w.mid; S.stack=[]; S.screen='t_today'; S.ttab='t_today'; go('t_member'); } else go('home');
     return; }
   /* 빈 기록 = 웨이트 끝낸 세트 0 + 유산소 합 1분 미만 · 그날 빈 기록이 이미 있으면 새로 남기지 않는다(본인이 확인하고 저장한 첫 하나는 남김 · 시간은 「기록 수정」으로 채움) */
   const 앞빈 = 빈기록인가(w) ? D.workouts.find(x => x.id !== w.id && x.mid === w.mid && x.done && (x.date || '') === (w.기록날 || w.date || TODAY) && 빈기록인가(x)) : null;
   if(앞빈){
-    await sv(sdel('workouts','id=eq.'+w.id), '빈 기록 삭제'); D.workouts = D.workouts.filter(x => x.id !== w.id); D.live = null; save();
+    await 라이브지움(w, '빈 기록 삭제');      /* 기록지킴 — 고치던 기록이면 원래 그대로 */
     if(S.who==='tr'){ S.tmid=w.mid; S.subj=w.mid; S.stack=[]; S.screen='t_today'; S.ttab='t_today'; go('t_member'); } else go('home');
     /* 22:23 대표 「너무 빨리 닫혀서 읽지도 못하겠고 · 기록창으로 이동하는 하단 팝업 · 알아서 가세요 → 이동할까요」 — 토스트 말고 아래 창 + 「그 기록 수정하기」 */
     setTimeout(() => 이동안내('오늘 빈 기록이 이미 하나 있어요', '이번 것은 새로 남기지 않았어요 · 그 기록에서 시간을 채울 수 있어요', '그 기록 수정하기', 'g71go:' + 앞빈.id), 250);
@@ -19640,6 +19648,8 @@ async function finish(){
   if(!다됨){ save();
     if(await 물어('기록을 서버에 올리지 못했어요' + String.fromCharCode(10) + '인터넷을 확인하고 다시 저장해 주세요 · 기록은 이 폰에 그대로 있어요', '다시 저장')) return finish();
     render(); return; }
+  if(w.고침원){ const 새 = new Set(w.items.map(it => it._id).filter(Boolean)), 옛 = (w.고침원.items || []).filter(x => !새.has(x));      /* 기록지킴 — 다 저장된 뒤에만 옛 종목을 치운다(같은 기록 안 1:1 치환) */
+    if(옛.length) await sv(sdel('workout_items', 'id=in.(' + 옛.join(',') + ')'), '고친 기록 옛 종목 정리'); }
   const rec={ id:w.id, mid:w.mid, date:w.기록날||w.date||TODAY, kind:w.kind, rid:w.rid, title:w.title, dur, done:true,
     items: w.items.filter(it=>it.sets.some(s=>s.done) || (it._id && (exOf(it.ex) || {}).cardio)).map(it=>({ _id:it._id, ex:it.ex, va:it.va, locked:true, memo: it.memo || '',
       sec:Math.round(it.sec), sets: it.sets.filter(s=>s.done).map(s=>({kg:s.kg, reps:s.reps, spd:s.spd, dist:s.dist, feel:s.feel, hr:s.hr, src:s.src, done:true})) })) };
