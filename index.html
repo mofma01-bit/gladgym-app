@@ -6230,7 +6230,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '625';
+const BUILD = '626';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -6405,11 +6405,11 @@ let S = { who:null, mid:null, screen:'boot', tab:'home', pickPart:'전체', pick
 const 데스크끼움 = (() => { try{ const q = new URLSearchParams(location.search); if(q.get('desk') !== '1' || window.parent === window) return null;
   const 목 = JSON.parse(sessionStorage.getItem('gg_desk_accs') || '[]') || [], on = sessionStorage.getItem('gg_desk_on') || '', a = 목.find(x => x && x.name === on) || null;
   if(!a || !a.token) return null;
-  return { mid: q.get('m') || '', r: q.get('r') || '', fix: q.get('fix') || '', au: { token: a.token, who: a.who || 'trainer', name: a.name || '', sb: a.access_token || '', sbexp: Math.floor((+a.exp || 0) / 1000) } }; }catch(e){ return null; } })();
+  return { mid: q.get('m') || '', r: q.get('r') || '', fix: q.get('fix') || '', fb: q.get('fb') || '', au: { token: a.token, who: a.who || 'trainer', name: a.name || '', sb: a.access_token || '', sbexp: Math.floor((+a.exp || 0) / 1000) } }; }catch(e){ return null; } })();
 if(데스크끼움) document.documentElement.classList.add('deskin');      /* 폰 테두리 · 아래 탭 · 여는 그림 없이 창을 꽉 채운다 */
 const 데스크알림 = 몸 => { try{ if(데스크끼움) window.parent.postMessage(Object.assign({ gg: 'deskrec' }, 몸), '*'); }catch(e){} };
 /* 데스크 앱 창 미리 띄우기 (2026-11-16 대표 「앱 화면 띄울 때 너무 오래 걸려」) — 데스크가 켜질 때 ?desk=1 로 한 번 불러 두고, 누르면 「deskopen」으로 그 화면만 옮긴다 · 자료에 없으면 그때만 새로 불러옴 */
-const 데스크새로열기 = d => { const q = new URLSearchParams({ desk:'1' }); if(d.mid) q.set('m', d.mid); if(d.r) q.set('r', d.r); if(d.fix) q.set('fix', d.fix); location.replace(location.pathname + '?' + q.toString()); };
+const 데스크새로열기 = d => { const q = new URLSearchParams({ desk:'1' }); if(d.mid) q.set('m', d.mid); if(d.r) q.set('r', d.r); if(d.fix) q.set('fix', d.fix); if(d.fb) q.set('fb', d.fb); location.replace(location.pathname + '?' + q.toString()); };
 window.addEventListener('message', e => { const d = e.data || {}; if(d.gg !== 'deskopen' || !데스크끼움 || e.source !== window.parent) return;
   try{ closeSheet(); }catch(_){}
   if(S.who !== 'tr') return 데스크새로열기(d);
@@ -6417,6 +6417,7 @@ window.addEventListener('message', e => { const d = e.data || {}; if(d.gg !== 'd
   if(d.r){ if(!있(d.r)) return 데스크새로열기(d); S.tmid = mid; S.subj = mid; S.rw = d.r; S.stack = []; go('report'); return; }
   if(mid && !MEMBERS.some(m => m.id === mid)) return 데스크새로열기(d);
   if(d.fix){ if(!있(d.fix)) return 데스크새로열기(d); S.stack = []; S.ttab = 't_members'; S.tmid = mid; S.subj = mid; go('t_member'); 고침열기(d.fix); return; }
+  if(d.fb){ if(!있(d.fb)) return 데스크새로열기(d); S.stack = []; S.ttab = 't_members'; S.tmid = mid; S.subj = mid; go('t_member'); S.g77re = d.fb; S.twid = d.fb; go('t_write'); return; }      /* g158 12/13 데스크 할 일 「수업 기록 완료」 = 그 수업의 종목 고르기 바로 */
   if(mid){ S.stack = []; S.ttab = 't_members'; S.tmid = mid; S.subj = mid; go('t_member'); if(liveOf(mid) && adoptLive(mid)) go('workout'); return; }
   S.stack = []; S.ttab = 't_today'; go('t_today'); });
 const LIVEKEY = 데스크끼움 ? 'gladgym_live_desk' : 'gladgym_live_v1';
@@ -6721,7 +6722,7 @@ async function boot(){
     const mid = 데스크끼움.mid;
     if(S.who === 'tr' && mid && 데스크끼움.r && D.workouts.some(w => w.id === 데스크끼움.r)){ S.tmid = mid; S.subj = mid; S.rw = 데스크끼움.r; S.screen = 'report'; }      /* 데스크 「리포트 보기」 (C-4) */
     else if(S.who === 'tr' && mid && MEMBERS.some(m => m.id === mid)){ S.tmid = mid; S.subj = mid; S.screen = 't_member'; S.ttab = 't_members';      /* 아래 탭 「회원」에 불 (2026-11-05 데스크 안도 탭) */
-      setTimeout(() => { if(데스크끼움.fix && D.workouts.some(w => w.id === 데스크끼움.fix)) 고침열기(데스크끼움.fix); else if(liveOf(mid) && adoptLive(mid)) go('workout'); }, 0); }      /* 데스크 지난 기록 「수정」 = 같은 시작 창 (2026-11-16) */      /* 시작 창은 안 띄운다 — 회원 화면에서 「수업 시작」 (2026-11-03 대표 노션 「데스크에서 기록하기 눌렀을 때 팝업 없어도 됨」) */
+      setTimeout(() => { if(데스크끼움.fix && D.workouts.some(w => w.id === 데스크끼움.fix)) 고침열기(데스크끼움.fix); else if(데스크끼움.fb && D.workouts.some(w => w.id === 데스크끼움.fb)){ S.g77re = 데스크끼움.fb; S.twid = 데스크끼움.fb; go('t_write'); } else if(liveOf(mid) && adoptLive(mid)) go('workout'); }, 0); }      /* 데스크 지난 기록 「수정」 = 같은 시작 창 (2026-11-16) */      /* 시작 창은 안 띄운다 — 회원 화면에서 「수업 시작」 (2026-11-03 대표 노션 「데스크에서 기록하기 눌렀을 때 팝업 없어도 됨」) */
     else if(S.who === 'tr' && mid) setTimeout(() => toast('이 회원을 앱에서 열 수 없어요\n담당 범위를 확인해 주세요'), 0);
     try{ window.parent.postMessage({ gg:'deskready' }, '*'); }catch(e){} }      /* 미리 띄운 창 = 다 받았다고 데스크에 알림 */
   if(!histOn) histInit();
