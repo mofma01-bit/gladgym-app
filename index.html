@@ -1546,7 +1546,7 @@ body .card.now2 .pill.t.nowp{animation:nowp 2.2s ease-in-out infinite}@keyframes
 #cfm{position:fixed;inset:0;z-index:9998;background:rgba(31,22,15,0.46);display:flex;align-items:center;justify-content:center;padding:22px}
 #cfm .bx{width:100%;max-width:320px;border-radius:20px;background:#ffffff;border:1px solid #e6ddd2;padding:22px 18px 16px;color:#1f1813}
 #cfm p{font-size:16px;font-weight:700;line-height:1.5;text-align:center;margin-bottom:18px}
-#cfm .bx>div{display:flex;gap:9px}#cfm .bx>div.cfm3{flex-direction:column}.qline{margin:10px 2px 12px;font-size:13px;color:#5b4a3a;line-height:1.45}.qline b{font-weight:700}.qline small{display:block;font-size:13px;color:#837666;margin-top:2px}.qline[data-q]:not([data-q="ok"]) b{color:#7a4f2a}#cfm .cfm3 button{flex:none;width:100%}#cfm button{flex:1;height:48px;border-radius:14px;font-size:15px;font-weight:800}
+#cfm .bx>div{display:flex;gap:9px}#cfm .bx>div.cfm3{flex-direction:column}.qline{margin:10px 2px 12px;font-size:13px;color:#5b4a3a;line-height:1.45}.qline b{font-weight:700}.qline small{display:block;font-size:13px;color:#837666;margin-top:2px}.qline[data-q]:not([data-q="ok"]) b{color:#7a4f2a}#cfm .cfm3 button{flex:none;width:100%}#cfm button{flex:1;height:48px;border-radius:12px;font-size:15px;font-weight:800}
 #cfm .soft .no{background:none;border:1px solid #e6ddd2;color:#1f1813}#cfm .soft .yes{background:#6f4a2f;color:#6f4a2f;border:0}
 #cfm .no{background:#6f4a2f;color:#6f4a2f}#cfm .yes{border:1.5px solid #d5a69a;color:#b5442f;background:none}
 .pltip{flex:none;font-size:12.5px;color:#2e4f59;text-align:center;margin:-2px 0 0}
@@ -6230,7 +6230,7 @@ async function 수파fetch(u, o){ const 실은 = String((o && o.headers && o.hea
 
 const TODAY = (d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'))(new Date());
 
-const BUILD = '627';
+const BUILD = '628';
 /* ══ 앱 안 브라우저 → 바깥 브라우저 · 아이폰 홈 화면 추가 큰 안내 ══ 2026-10-23 대표 「사파리로 열리게 · 데스크 · 회원앱 둘 다 · 글씨 크게 알아보기 쉽게」
    카톡 안 = 카톡 기능(openExternal)으로 사파리 · 크롬에서 다시 연다 · 라인 = openExternalBrowser · 그 밖 앱 안: 안드로이드 = 크롬으로 · 아이폰 = 크게 안내 */
 const 큰안내아이폰 = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -9211,7 +9211,7 @@ document.addEventListener('change', async ev => { const f = ev.target; if(!f || 
   if((e.ups || []).length >= 3){ toast('올린 그림은 3개까지예요'); return; }
   try{ toast('올리는 중이에요'); const u = await shrinkPhoto(파), blob = await (await fetch(u)).blob(), uid = 'u' + Date.now(), path = 'exmedia/' + id + '/cover_' + uid + '.jpg';
     await 파일올리기(path, blob, 'image/jpeg'); try{ await 주소받기([path]); }catch(x){}
-    if(await 대표저장(e, { cover_ups:(e.ups || []).concat([{ id:uid, path }]) }, '대표 그림 추가')) toast('추가했어요' + String.fromCharCode(10) + '눌러서 대표로 골라 주세요'); else 저장소지우기(path); 대표그림창(id); }
+    if(await 대표저장(e, { cover_ups:(e.ups || []).concat([{ id:uid, path }]) }, '대표 그림 추가')) toast('추가했어요' + String.fromCharCode(10) + '눌러서 대표로 선택해 주세요'); else 저장소지우기(path); 대표그림창(id); }
   catch(x){ console.error(x); toast('그림을 못 올렸어요'); } }, true);
 const 대표그림후보 = e => { const 사 = (e.media || []).find(z => z && z.kind !== 'video' && z.path);
   return [{ k:'', 이름:'기본 그림', 주소: 그림있음.has(e.id) ? 'img/ex/' + encodeURIComponent(e.id) + '.png' : '' },
@@ -10688,11 +10688,11 @@ function 지난속(이름, 나, 끝){ const 주 = 'btn main sm', 보조 = 'btn g
       + (지난.숨김봄 ? '<button class="btn ghost sm jfbk" data-act="jfback:' + i + '">되돌리기</button>'
         : '<span class="jfrt"><button class="jfst' + (o.star ? ' on' : '') + '" data-act="jfstar:' + i + '" aria-label="즐겨찾기">' + (o.star ? '★' : '☆') + '</button><button class="jfdel" data-act="jfhide:' + i + '" aria-label="삭제">✕</button></span>')
       + '</div>'; };
-  return '<div class="jfh"><b>' + (지난.숨김봄 ? '지운 글 · ' : '지난 피드백 인용 · ') + esc(이름) + '</b><button class="jfx" data-act="jfclose" aria-label="닫기">✕</button></div>'
-    + '<div class="jfs">' + (지난.숨김봄 ? '「되돌리기」로 목록에 다시 나와요' : '누르면 선택 · 고른 차례대로 넣어요 · ★ 먼저') + '</div>'
+  return '<div class="jfh"><b>' + (지난.숨김봄 ? '삭제한 글 · ' : '지난 피드백 인용 · ') + esc(이름) + '</b><button class="jfx" data-act="jfclose" aria-label="닫기">✕</button></div>'
+    + '<div class="jfs">' + (지난.숨김봄 ? '「되돌리기」로 목록에 다시 나와요' : '누르면 선택 · 선택한 차례대로 추가해요 · ★ 먼저') + '</div>'
     + (지난.숨김봄 ? '' : '<input class="jfq" id="jfq" placeholder="검색" value="' + esc(지난.찾기) + '">')
     + '<div class="jfl" id="jfl">' + (보.length ? 보.map(카드).join('') : '<div class="jfs">' + (q ? '검색 결과가 없어요' : 지난.숨김봄 ? '숨긴 글이 없어요' : '이 종목에 쓴 피드백이 아직 없어요') + '</div>') + '</div>'
-    + (숨수 || 지난.숨김봄 ? '<button class="' + 보조 + ' jfhid" data-act="jfhid">' + (지난.숨김봄 ? '돌아가기' : '지운 글 ' + 숨수) + '</button>' : '')
+    + (숨수 || 지난.숨김봄 ? '<button class="' + 보조 + ' jfhid" data-act="jfhid">' + (지난.숨김봄 ? '돌아가기' : '삭제한 글 ' + 숨수) + '</button>' : '')
     + (!지난.숨김봄 && 고.length ? '<div class="jfdone"><button class="btn main jfputn" data-act="jfputn">완료 · ' + 고.length + '개</button></div>' : ''); }      /* 동그라미를 누른 차례대로 이어 붙임 (2026-11-05 대표 시안 ⑭ 「여러 개 눌러 순서대로 이어 붙이기」) */
 function 지난그리기(){ let w = document.getElementById('jfw'); if(!w){ w = document.createElement('div'); w.id = 'jfw'; w.addEventListener('click', e => { if(e.target === w) 지난닫기(); }); document.body.appendChild(w); }
   const 이름 = (exOf(지난.exid) || {}).n || '';
@@ -10714,11 +10714,11 @@ function 최근3넣기(i, k){ const w = live(), it = w && w.items[i]; if(!it) re
   const 끝 = it.sets.filter(x => x.done); it.sets = 끝.concat(r.sets.slice(끝.length).map(x => ({ kg:+x.kg || 0, reps:+x.reps || 0, done:false }))); it.base = r.sets.map(x => ({ kg:x.kg, reps:x.reps }));
   save(); closeSheet(); render(); toast(dateTxt(r.date) + ' 기록으로 채웠어요'); }
 function 대표그림창(id){ const e = exOf(id) || {}; const 지금 = e.cover || '', 후 = 대표그림후보(e), 꽉 = 후.length - 2 >= 3;
-  openSheet(() => `<div class="h2">대표 그림 고르기 <small>${esc(e.n || '')}</small></div>
-    <div class="cvlist">${후.map(x => `<div class="cvt${x.k === 지금 ? ' on' : ''}"><button data-act="cvpick:${esc(id)}:${x.k}">${x.k === 지금 ? '<i>지금</i>' : ''}<span class="im">${x.부위 ? (종목2D(e) || '<span>부위 그림 없음</span>') : x.주소 ? `<img src="${esc(x.주소)}" alt="">` : '<span>그림 없음</span>'}</span><b>${esc(x.이름)}</b></button>${x.지움 ? `<button class="cvdx" data-act="cvdel:${esc(id)}:${esc(x.지움)}" aria-label="지우기">✕</button>` : ''}</div>`).join('')}</div>
-    ${꽉 ? '<p class="cvnote">올린 그림은 3개까지예요 · 하나를 지우고 추가해 주세요</p>' : ''}
+  openSheet(() => `<div class="h2">대표 그림 선택 <small>${esc(e.n || '')}</small></div>
+    <div class="cvlist">${후.map(x => `<div class="cvt${x.k === 지금 ? ' on' : ''}"><button data-act="cvpick:${esc(id)}:${x.k}">${x.k === 지금 ? '<i>지금</i>' : ''}<span class="im">${x.부위 ? (종목2D(e) || '<span>부위 그림 없음</span>') : x.주소 ? `<img src="${esc(x.주소)}" alt="">` : '<span>그림 없음</span>'}</span><b>${esc(x.이름)}</b></button>${x.지움 ? `<button class="cvdx" data-act="cvdel:${esc(id)}:${esc(x.지움)}" aria-label="삭제">✕</button>` : ''}</div>`).join('')}</div>
+    ${꽉 ? '<p class="cvnote">올린 그림은 3개까지예요 · 하나를 삭제하고 추가해 주세요</p>' : ''}
     <button class="btn main cvaddb" data-act="cvadd:${esc(id)}" ${꽉 ? 'disabled' : ''}>＋ 대표 그림 추가</button>
-    <p class="cvnote">고르면 앱 · 데스크 모든 화면에서 바뀌어요</p><input type="file" id="cvupf" accept="image/*" style="display:none">`); }
+    <p class="cvnote">선택하면 앱 · 데스크 모든 화면에서 바뀌어요</p><input type="file" id="cvupf" accept="image/*" style="display:none">`); }
 function sheetExDesc(exid, vk, mid){ S.r3open = false;      /* 12/11 대표 「기본은 접혀 있게」 — 종목 창을 열 때마다 접힘 */
   if(S.who !== 'tr') mid = mid || S.mid;      /* 회원 화면 = 본인 */
   if(S.who === 'tr' && mid && !MEMBERS.some(m => m.id === mid)) mid = null;      /* 목록에 없는 id('undefined' 글자 포함) = 받는 회원 없음 */
@@ -17286,7 +17286,7 @@ function tEx(){
     <div class="megrp texlist">` + 다.map(e => { const vs = vars(e.id), 열 = S.exopen === e.id, 대 = 내요청(e.id);
       return `<div data-texrow="${esc(e.n)}" data-texpart="${esc(e.p)}"><button class="mrow2" data-act="texo:${e.id}">${열 ? (종목그림주소(e) ? `<img class="cvth" src="${esc(종목그림주소(e))}" alt="">` : '') : ''}<span class="mt"><b>${esc(e.n)}</b><small>${esc(e.e)} · 하는 법 ${vs.length}가지${대 ? ' · 요청 대기 ' + 대 : ''}</small></span><i class="${열 ? 'up' : ''}">${열 ? '⌃' : '⌄'}</i></button>
         ${열 ? `<div class="texsub">${vs.map(v => `<button data-act="exd:${e.id}:${v.k}"><u class="${v.desc ? 'on' : ''}"></u><span>${esc(벌이름(e.id, v))}${v.desc ? '' : ' · 설명 없음'}${영상시범(v) ? ' · 영상 ▶' : ''}</span><i>›</i></button>`).join('')}
-          <div class="cvrow"><button class="btn ghost sm" data-act="xr:${e.id}">보완 요청</button>${g43관리자() ? `<button class="btn ghost sm cvgo" data-act="cvopen:${e.id}">대표 그림 바꾸기</button>` : ''}</div></div>` : ''}</div>`; }).join('') + `</div>
+          <div class="cvrow"><button class="btn ghost sm" data-act="xr:${e.id}">보완 요청</button>${g43관리자() ? `<button class="btn ghost sm cvgo" data-act="cvopen:${e.id}">대표 그림 수정</button>` : ''}</div></div>` : ''}</div>`; }).join('') + `</div>
     <div class="empty texnone" style="display:none">검색 결과가 없습니다<small class="e2">종목 이름을 다시 확인해 주세요</small></div>
     <button class="hline gold" data-act="exnew">${svg('h_dumb',18)}<b>＋ 새 종목</b><small>사전에 없는 운동 · 모두가 검색해요</small></button>` };
 }
@@ -17988,7 +17988,7 @@ document.addEventListener('click', async ev=>{
       S.exn = null; closeSheet(); toast('삭제했어요'); render(); return; }
     case 'rpart': S.pickPart=rest[0]; render(); return;
     case 'raddv': { const [rid,ex,va]=rest, r=rOf(rid); if(!r) return;
-      if(r.items.some(x => x.ex === ex && x.va === va) && !await 물어('이미 들어 있는 종목이에요' + String.fromCharCode(10) + '한 번 더 넣을까요?', '한 번 더 넣기')) return;      /* 12/12 루틴 겹침(같은 종목 3~4번) — 두 번째부터는 묻는다 */
+      if(r.items.some(x => x.ex === ex && x.va === va) && !await 물어('이미 들어 있는 종목이에요' + String.fromCharCode(10) + '한 번 더 추가할까요?', '한 번 더 추가')) return;      /* 12/12 루틴 겹침(같은 종목 3~4번) — 두 번째부터는 묻는다 */
       { const 유 = exOf(ex).cardio, 지 = r.mid && !유 ? 지난한것(r.mid, ex, va) : null;      /* 가짜 숫자를 넣지 않는다 — 지난 기록이 있으면 그것, 없으면 빈칸 */
         const 흔 = f => { const c = {}; r.items.forEach(x => { if(!빈값(x[f]) && !exOf(x.ex).cardio) c[x[f]] = (c[x[f]]||0) + 1; }); const k = Object.keys(c).sort((a,b)=>c[b]-c[a])[0]; return k == null ? null : +k; };
         r.items.push({ ex, va, kg: 유 ? 0 : (지 ? 지.kg : null), reps: 유 ? null : (지 ? 지.reps : null), sets: 흔('sets') || 3, rest: 흔('rest') == null ? 60 : 흔('rest') }); }
@@ -19006,8 +19006,8 @@ document.addEventListener('click', async ev=>{
       if(k === 'jfcard'){ 지난.열린 = 지난.열린 === o.body ? '' : o.body; 지난그리기(); return; }
       if(k === 'jfput'){ const 줄칸 = 지난.칸.startsWith('bk:'), t = document.querySelector('#sheet [data-k="' + (줄칸 ? 지난.칸 : 'cm:' + 지난.칸) + '"]'); 지난닫기(); if(t){ t.value = (t.value.trim() ? t.value.replace(/\s+$/, '') + (줄칸 ? ' ' : '\n') : '') + o.body; t.focus(); if(줄칸 && S.bulk){ const r = S.bulk.rows[+지난.칸.slice(3)]; if(r) r.tx = t.value; } } return; }
       try{
-        if(k === 'jfstar'){ if(!await 물어(o.star ? '즐겨찾기에서 뺄까요?' : '즐겨찾기에 넣을까요?\n목록 맨 위에 나와요', o.star ? '빼기' : '넣기')) return; const 옛 = (o.row && o.row.stars) || []; await 지난줄(o, { stars:옛.includes(나) ? 옛.filter(n => n !== 나) : 옛.concat([나]) }); }
-        if(k === 'jfhide'){ if(!await 물어('이 글을 목록에서 지울까요?\n회원에게 보낸 피드백은 그대로예요', '지우기')) return; 지난.고름 = (지난.고름 || []).filter(b => b !== o.body); await 지난줄(o, { gone_at:new Date().toISOString(), gone_by:나 }); 지난.열린 = ''; }
+        if(k === 'jfstar'){ if(!await 물어(o.star ? '즐겨찾기에서 삭제할까요?' : '즐겨찾기에 추가할까요?\n목록 맨 위에 나와요', o.star ? '삭제' : '넣기')) return; const 옛 = (o.row && o.row.stars) || []; await 지난줄(o, { stars:옛.includes(나) ? 옛.filter(n => n !== 나) : 옛.concat([나]) }); }
+        if(k === 'jfhide'){ if(!await 물어('이 글을 목록에서 삭제할까요?\n회원에게 보낸 피드백은 그대로예요', '삭제')) return; 지난.고름 = (지난.고름 || []).filter(b => b !== o.body); await 지난줄(o, { gone_at:new Date().toISOString(), gone_by:나 }); 지난.열린 = ''; }
         if(k === 'jfback'){ if(!await 물어('이 글을 목록에 되돌릴까요?', '되돌리기')) return; await 지난줄(o, { gone_at:null, gone_by:null }); 지난.열린 = ''; }
       }catch(e){ toast('저장하지 못했어요'); }
       지난그리기(); drawSheet(); return; }
@@ -19119,12 +19119,12 @@ document.addEventListener('click', async ev=>{
     case 'cvopen': 대표그림창(rest.join(':')); return;
     case 'cvadd': { const f = document.getElementById('cvupf'); if(f){ f.dataset.id = rest.join(':'); f.click(); } return; }
     case 'cvdel': { const [id, uid] = rest, e = exOf(id); if(!e) return; const u = (e.ups || []).find(z => z.id === uid); if(!u) return;
-      확인창('이 그림을 지울까요?<br><small>대표 그림이면 기본 그림으로 돌아가요</small>', '지우기', async () => {
+      확인창('이 그림을 삭제할까요?<br><small>대표 그림이면 기본 그림으로 돌아가요</small>', '삭제', async () => {
         const 값 = { cover_ups:(e.ups || []).filter(z => z.id !== uid) }; if(e.cover === 'up:' + uid) 값.cover = '';
-        if(await 대표저장(e, 값, '대표 그림 지우기')) 저장소지우기(u.path); 대표그림창(id); }); return; }
+        if(await 대표저장(e, 값, '대표 그림 삭제')) 저장소지우기(u.path); 대표그림창(id); }); return; }
     case 'cvpick': { const id = rest[0], k = rest.slice(1).join(':'); const e = exOf(id); if(!e) return; const 후 = 대표그림후보(e).find(x => x.k === k); if(!후 || (e.cover || '') === k) return;
-      확인창(`「${esc(e.n || '')}」 대표 그림을<br><b>${esc(후.이름)}</b>으로 바꿀까요?<br><small>앱 · 데스크 모든 화면에서 바뀌어요</small>`, '바꾸기', async () => {
-        if(await 대표저장(e, { cover:k }, '대표 그림 바꾸기')) toast('대표 그림을 바꿨어요'); 대표그림창(id); }); return; }
+      확인창(`「${esc(e.n || '')}」 대표 그림을<br><b>${esc(후.이름)}</b>으로 수정할까요?<br><small>앱 · 데스크 모든 화면에서 바뀌어요</small>`, '수정', async () => {
+        if(await 대표저장(e, { cover:k }, '대표 그림 수정')) toast('대표 그림을 수정했어요'); 대표그림창(id); }); return; }
     case 'pl3': 최근3넣기(+rest[0], +rest[1]); return;
     case 'r3t': S.r3open = !S.r3open; drawSheet(); return;      /* 12/11 최근 기록으로 채움 */
     case 'plfocus': closeSheet(); 자판 = null; 자판그리기(); S.wfocus = +rest[0]; S.fold = false; S.wsel = null; render(); return;
@@ -24073,7 +24073,7 @@ body:has(#sheet.open) #g129bar{display:none!important}      /* 12/05 아래 창�
     ['피드백', 그.피드백, [
       ['수업 중에 바로 남기기', '동작을 보고 그 자리에서', { 말:'사진 글', 준:[트운], 길:[[M('plnm:0'), '종목 이름을 눌러요'], ['#sheetbox textarea', '피드백을 입력해요', { 글:'무릎이 발끝 방향 그대로 좋아요' }], ['#sheetbox .g125up', '사진과 영상도 붙일 수 있어요', { 보기:1 }], ['#sheetbox [data-act^="sendcm:"]', '누르면 회원에게 전달돼요', { 보기:1 }]] }],
       ['수업 끝나고 몰아서 남기기', '하루 수업을 정리할 때', { 말:'남길 피드백', 길:[피탭, [A('g41k:miss'), '「남길 피드백」을 눌러요'], [A('tw:w_demo01'), '피드백을 남길 수업을 선택해요'], ['[data-act^="exdw:"]', '종목마다 피드백을 남겨요', { 보기:1 }]] }],
-      ['지난 피드백 인용하기', '같은 말을 또 쓸 때', { 말:'자주 쓰는 말', 준:남김, 길:[['[data-act^="exdw:sq:a:m_demo_seoa:"]', '종목을 눌러요'], ['#sheetbox [data-act^="jfopen:"]', '「지난 피드백에서 인용」을 눌러요'], [A('jfsel:1'), '쓸 피드백을 눌러 골라요'], [A('jfputn'), '「완료」를 누르면 칸에 들어가요', { 보기:1 }]] }],
+      ['지난 피드백 인용하기', '같은 말을 또 쓸 때', { 말:'자주 쓰는 말', 준:남김, 길:[['[data-act^="exdw:sq:a:m_demo_seoa:"]', '종목을 눌러요'], ['#sheetbox [data-act^="jfopen:"]', '「지난 피드백에서 인용」을 눌러요'], [A('jfsel:1'), '쓸 피드백을 눌러 선택해요'], [A('jfputn'), '「완료」를 누르면 칸에 들어가요', { 보기:1 }]] }],
       ['회원 요청에 답하기', '회원이 질문을 보냈을 때', { 말:'답', 길:[피탭, [A('g41k:ask'), '「회원 요청」을 눌러요'], ['#main button::앉을 때 허리가', '답할 요청을 눌러요'], ['#sheetbox textarea', '답을 입력해요', { 글:'엉덩이를 뒤로 먼저 빼고 앉아 보세요' }], ['#sheetbox [data-act^="sendcm:"]', '누르면 회원에게 전달돼요', { 보기:1 }]] }],
       ['대화로 보기', '주고받은 피드백을 이어서 볼 때', { 말:'톡', 길:[회탭, 회원줄('회원을 선택해요'), [A('tfbchat:m_demo_seoa'), '위쪽 「피드백」을 눌러요', { 닫:1 }], ['#main', '주고받은 피드백이 날짜순으로 보여요', { 보기:1 }]] }],
       ['사진 · 영상 한 번에 올리기', '여러 장을 같이 보낼 때', { 말:'몰아서', 준:남김, 길:[['.g125bulk', '「한 번에 올리기」를 눌러요'], ['#ospick [data-act^="attgo:"]', '여러 장을 선택하고 종목을 정하면 돼요', { 보기:1 }]] }],
